@@ -58,6 +58,8 @@ const Layout = () => {
   const isLanding = location.pathname === "/";
   const isDiscoverPage =
     location.pathname === "/discover" || location.pathname.startsWith("/discover/");
+  // Discover keeps the bottom menu, but not the tall logo bar — that bar was
+  // painting over the "Discover" pill and the story.
   const isEventsBrowse =
     location.pathname === "/events" || /^\/events\/[^/]+$/.test(location.pathname);
   const isSharedEventMedia = location.pathname.startsWith("/share/event-media");
@@ -74,7 +76,6 @@ const Layout = () => {
   // Support pages ship their own Legal shell header/footer — hide app chrome to avoid duplicates.
   const hideChrome =
     isAuthPage ||
-    (nativeApp && isDiscoverPage) ||
     isLegalPage ||
     isSupportPage ||
     hideEventsChrome ||
@@ -83,7 +84,7 @@ const Layout = () => {
 
   const showWebAccountNav = !nativeApp && !hideChrome && isAuthenticated;
   const showFullBottomNav = nativeApp && !hideChrome;
-  const showTopNavbar = nativeApp && !hideChrome;
+  const showTopNavbar = nativeApp && !hideChrome && !isDiscoverPage;
   // Figma desktop shell: header on all authenticated light-web pages (not only account paths).
   const showWebAccountHeader = !nativeApp && !hideChrome && isAuthenticated;
   const showWebAccountFooter = showWebAccountHeader;
@@ -93,6 +94,7 @@ const Layout = () => {
       <div
         className={cn(
           'relative flex min-h-screen flex-col',
+          nativeApp && isDiscoverPage && 'h-dvh overflow-hidden',
           showWebAccountHeader
             ? 'bg-[#f6f8fa] text-[#0d1117] dark:bg-[#0d1117] dark:text-[#e6edf3]'
             : 'bg-background text-foreground'
@@ -121,9 +123,9 @@ const Layout = () => {
           </div>
         )}
         {showFullBottomNav && <BottomNav />}
-        {!hideChrome && nativeApp && (isLanding ? <Footer /> : <FooterMinimal />)}
+        {!hideChrome && !isDiscoverPage && nativeApp && (isLanding ? <Footer /> : <FooterMinimal />)}
 
-        {scrollToTop && !isLegalPage && !(isEventsBrowse && hideEventsChrome) && (
+        {scrollToTop && !isDiscoverPage && !isLegalPage && !(isEventsBrowse && hideEventsChrome) && (
           <button
             onClick={scrollTop}
             className="fixed bottom-24 right-6 z-40 rounded-full bg-primary p-2 shadow-lg transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-8 sm:right-10"

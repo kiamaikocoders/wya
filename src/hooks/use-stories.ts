@@ -36,6 +36,9 @@ export function useStories(eventId?: number) {
     mutationFn: (storyId: number) => storyService.deleteStory(storyId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stories'] });
+      queryClient.invalidateQueries({ queryKey: ['ungroupedStories'] });
+      queryClient.invalidateQueries({ queryKey: ['discoverRecentEventStories'] });
+      queryClient.invalidateQueries({ queryKey: ['allStories'] });
       if (eventId) {
         queryClient.invalidateQueries({ queryKey: ['stories', eventId] });
       }

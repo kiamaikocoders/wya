@@ -24,24 +24,24 @@ const ChatPage = () => {
   
   const { data: messages = [] } = useQuery({
     queryKey: ['messages', conversationId],
-    queryFn: () => conversationId ? messagesService.getMessages(parseInt(conversationId)) : Promise.resolve([]),
+    queryFn: () => conversationId ? messagesService.getMessages(conversationId) : Promise.resolve([]),
     enabled: !!conversationId,
   });
   
   const currentConversation = conversationId 
-    ? conversations.find(c => c.id === parseInt(conversationId)) 
+    ? conversations.find(c => c.id === conversationId) 
     : null;
   
   const sendMessageMutation = useMutation({
     mutationFn: (content: string) => {
       if (!conversationId) throw new Error('No conversation selected');
-      return messagesService.sendMessage(parseInt(conversationId), content);
+      return messagesService.sendMessage(conversationId, content);
     },
     onSuccess: (newMessage) => {
       queryClient.setQueryData(['messages', conversationId], (oldMessages: any = []) => [...oldMessages, newMessage]);
       queryClient.setQueryData(['conversations'], (oldConversations: any = []) => {
         return oldConversations.map((conv: any) => {
-          if (conv.id.toString() === conversationId) {
+          if (conv.id === conversationId) {
             return {
               ...conv,
               last_message: newMessage,
@@ -61,6 +61,7 @@ const ChatPage = () => {
     if (!currentConversation) return null;
     
     const participant = currentConversation.participants[0];
+    if (!participant) return null;
     return {
       id: participant.id,
       name: participant.name,

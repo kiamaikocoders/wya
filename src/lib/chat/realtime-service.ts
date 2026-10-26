@@ -1,53 +1,52 @@
-
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMessage } from "./types";
 
 export const realtimeService = {
-  subscribeToMessages: (conversationId: number, onNewMessage: (message: ChatMessage) => void) => {
-    const channel = supabase
-      .channel(`messages:${conversationId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `receiver_id=eq.${conversationId}`
-        },
-        async (payload) => {
-          // Fetch the complete message data with sender and receiver info
-          const { data } = await supabase
-            .from('messages')
-            .select(`
-              *,
-              sender:profiles!messages_sender_id_fkey(id, full_name, avatar_url),
-              receiver:profiles!messages_receiver_id_fkey(id, full_name, avatar_url)
-            `)
-            .eq('id', payload.new.id)
-            .single();
+  subscribeToMessages: (partnerId: string, onNewMessage: (message: ChatMessage) => void) => {
+    let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
-          if (data) {
-            const message: ChatMessage = {
-              ...data,
-              sender: data.sender ? {
-                id: data.sender.id,
-                name: data.sender.full_name,
-                avatar_url: data.sender.avatar_url
-              } : undefined,
-              receiver: data.receiver ? {
-                id: data.receiver.id,
-                name: data.receiver.full_name,
-                avatar_url: data.receiver.avatar_url
-              } : undefined
+    void supabase.auth.getUser().then(({ data }) => {
+      const userId = data.user?.id;
+      if (!userId || !active) return;
+
+      channel = supabase
+        .channel(`messages:${userId}:${partnerId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `receiver_id=eq.${userId}`,
+          },
+          (payload) => {
+            const row = payload.new as {
+              id?: string;
+              content?: string | null;
+              sender_id?: string | null;
+              receiver_id?: string | null;
+              is_read?: boolean | null;
+              created_at?: string | null;
             };
-            onNewMessage(message);
+            if (!row.id || row.sender_id !== partnerId) return;
+
+            onNewMessage({
+              id: row.id,
+              content: row.content || "",
+              sender_id: row.sender_id || "",
+              receiver_id: row.receiver_id || "",
+              is_read: Boolean(row.is_read),
+              created_at: row.created_at || new Date().toISOString(),
+            });
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+    });
 
     return () => {
-      supabase.removeChannel(channel);
+      active = false;
+      if (channel) supabase.removeChannel(channel);
     };
-  }
+  },
 };

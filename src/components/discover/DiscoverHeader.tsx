@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 import { useDiscoverUI } from '@/contexts/DiscoverUIContext';
 
@@ -7,7 +7,7 @@ interface DiscoverHeaderProps {
 }
 
 const DiscoverHeader: React.FC<DiscoverHeaderProps> = ({ className }) => {
-  const { uiVisible, setUiVisible } = useDiscoverUI();
+  const { uiVisible } = useDiscoverUI();
 
   // Hide navbar on scroll (handled in DiscoverPage, this is just for redundancy)
 
@@ -22,22 +22,19 @@ const DiscoverHeader: React.FC<DiscoverHeaderProps> = ({ className }) => {
           className
         )}
       >
-        <div className="container mx-auto px-4 py-3">
-          {/* Minimalist transparent tabs - TikTok style */}
-          <div className="flex justify-center gap-6">
-            <button
-              className={cn(
-                'px-4 py-2 text-sm font-semibold transition-colors',
-                'text-white/60 hover:text-white',
-                'relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5',
-                'after:bg-transparent after:transition-colors',
-                // Active state (currently showing Discover)
-                'text-white after:bg-white'
-              )}
-            >
-              Discover
-            </button>
-          </div>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <img
+            src="/WYA_LOGO_2-180.webp"
+            alt="WYA"
+            className="h-9 w-auto shrink-0"
+            decoding="async"
+          />
+          <button
+            type="button"
+            className="rounded-full bg-kenya-orange px-4 py-1.5 text-sm font-semibold text-white"
+          >
+            Discover
+          </button>
         </div>
       </div>
     </>

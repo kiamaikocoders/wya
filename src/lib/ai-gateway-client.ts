@@ -3,6 +3,8 @@
  */
 
 import { formatAiResponseForDisplay } from "@/lib/ai-plain-text";
+import { isNativeApp } from "@/lib/post-auth-navigation";
+import { PUBLIC_SITE_ORIGIN } from "@/lib/site-origins";
 
 const CHAT_TIMEOUT_MS = 90_000;
 
@@ -12,6 +14,12 @@ function chatEndpoint(): string {
   if (proxyBase?.trim()) {
     const base = proxyBase.replace(/\/$/, "");
     return `${base}/api/ai`;
+  }
+
+  // The Android/iOS shell serves the bundled app from localhost, which has no /api/ai.
+  // Co-pilot requests have to hit the public site that actually runs the AI proxy.
+  if (isNativeApp()) {
+    return `${PUBLIC_SITE_ORIGIN}/api/ai`;
   }
 
   const base = import.meta.env.BASE_URL || "/";

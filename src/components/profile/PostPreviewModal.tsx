@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, ExternalLink, Pencil, Trash2, Save, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { storyService } from '@/lib/story/story-service';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -44,6 +45,7 @@ const PostPreviewModal: React.FC<PostPreviewModalProps> = ({
 }) => {
   // All hooks must be called before any conditional returns
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [currentPostIndex, setCurrentPostIndex] = useState(currentIndex);
   const mediaRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
@@ -194,6 +196,12 @@ const PostPreviewModal: React.FC<PostPreviewModalProps> = ({
       const ok = await storyService.deleteStory(storyId);
       if (!ok) throw new Error('Delete failed');
       toast.success('Post deleted');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['stories'] }),
+        queryClient.invalidateQueries({ queryKey: ['ungroupedStories'] }),
+        queryClient.invalidateQueries({ queryKey: ['discoverRecentEventStories'] }),
+        queryClient.invalidateQueries({ queryKey: ['allStories'] }),
+      ]);
       onChanged?.();
       
       // If there are more posts, navigate to next or previous

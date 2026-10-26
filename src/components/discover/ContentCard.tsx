@@ -69,7 +69,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
   const isVideo = content.media_type === 'video';
   const navigate = useNavigate();
   const location = useLocation();
-  const { uiVisible, toggleUI } = useDiscoverUI();
+  const { toggleUI } = useDiscoverUI();
   const [isEventExpanded, setIsEventExpanded] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // TikTok-style: muted by default
   const [showHeartAnimation, setShowHeartAnimation] = useState(false);
@@ -82,10 +82,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
 
   // Pause video immediately (synchronously before paint) when isActive changes
   const pauseVideo = useCallback(() => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.muted = true;
-    }
+    videoRef.current?.pause();
   }, []);
 
   const playVideo = useCallback(() => {
@@ -100,8 +97,8 @@ const ContentCard: React.FC<ContentCardProps> = ({
   useLayoutEffect(() => {
     if (!videoRef.current || !isVideo) return;
     if (!isActive) {
-      pauseVideo();
-      setIsMuted(true);
+      videoRef.current.pause();
+      videoRef.current.muted = true;
     } else {
       playVideo();
     }
@@ -281,9 +278,9 @@ const ContentCard: React.FC<ContentCardProps> = ({
     <div
       ref={cardRef}
       className={cn(
-        // TikTok-style: Full viewport height, rounded corners, no border on mobile
+        // Height matches the discover scroller, which already stops above the bottom menu.
         'relative flex flex-col overflow-hidden rounded-none md:rounded-3xl bg-black',
-        'h-screen md:h-[calc(100vh-180px)]',
+        'h-[var(--discover-slide,100dvh)] md:h-[var(--discover-slide,calc(100dvh-180px))]',
         'cursor-pointer',
         className
       )}
@@ -309,6 +306,10 @@ const ContentCard: React.FC<ContentCardProps> = ({
               playsInline
               autoPlay={true}
               preload="none"
+              onVolumeChange={(e) => {
+                if (!isActive) return;
+                setIsMuted(e.currentTarget.muted);
+              }}
             />
           ) : (
             <img
@@ -333,15 +334,24 @@ const ContentCard: React.FC<ContentCardProps> = ({
         {/* Bottom area - Event metadata (left) + Interactions (right) - Always visible */}
         <div 
           className={cn(
-            'flex items-end justify-between p-4 md:p-6',
-            'transition-all duration-300 ease-in-out',
-            // Push content up when navbar is visible (BottomNav is ~80px on mobile)
-            // pb-24 = 96px which gives enough space for navbar + safe area
-            uiVisible ? 'pb-24 md:pb-6' : 'pb-4 md:pb-6' // Extra padding when navbar shows
+            'flex items-end justify-between p-4 md:p-6 pb-4'
           )}
         >
           {/* Bottom-left: Metadata with gradient background */}
           <div className="flex-1 min-w-0 pr-4">
+            {isVideo && isMuted && (
+              <button
+                type="button"
+                aria-label="Tap to unmute"
+                className="mb-3 inline-flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-sm font-semibold text-white shadow-lg"
+                onClick={(e) => toggleMute(e)}
+                onTouchStart={handleMuteTouchStart}
+                onTouchEnd={handleMuteTouchEnd}
+              >
+                <VolumeX className="h-4 w-4" />
+                Tap to unmute
+              </button>
+            )}
             {/* Gradient background container for all metadata */}
             <div className="bg-gradient-to-t from-black/90 via-black/60 to-transparent backdrop-blur-sm rounded-2xl p-3">
               {eventMetadata && eventMetadata.id !== 0 && (

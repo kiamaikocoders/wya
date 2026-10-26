@@ -55,8 +55,7 @@ const EventDiscoverSection: React.FC<EventDiscoverSectionProps> = ({
       ref={sectionRef}
       className={cn(
         'relative w-full',
-        // Full viewport height - content bleeding (TikTok style)
-        'h-screen',
+        'h-[var(--discover-slide,100dvh)]',
         'flex flex-col',
         'snap-start snap-always'
       )}

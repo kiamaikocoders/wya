@@ -4,11 +4,19 @@ import DiscoverFeed from '@/components/discover/DiscoverFeed';
 import DiscoverHeader from '@/components/discover/DiscoverHeader';
 import DiscoverSwipeHint from '@/components/discover/DiscoverSwipeHint';
 import { useDiscoverUI } from '@/contexts/DiscoverUIContext';
+import { isNativeApp } from '@/lib/post-auth-navigation';
 
 const DiscoverPage = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { id } = useParams<{ id?: string }>();
-  const { setUiVisible } = useDiscoverUI();
+  const { uiVisible, setUiVisible } = useDiscoverUI();
+  const nativeApp = isNativeApp();
+  // Bottom menu is a fixed overlay. Keep each reel in the space above it so
+  // "Tap to unmute" is not trapped under the bar.
+  const menuOffset =
+    nativeApp && uiVisible
+      ? 'calc(5.5rem + env(safe-area-inset-bottom, 0px))'
+      : '0px';
 
   const scrollToTop = useCallback(() => {
     if (containerRef.current) {
@@ -56,11 +64,15 @@ const DiscoverPage = () => {
     <div 
       ref={containerRef}
       data-discover-container
-      className="relative bg-background overflow-y-auto"
+      className={
+        nativeApp
+          ? 'fixed inset-x-0 top-0 z-10 overflow-y-auto bg-background'
+          : 'relative h-dvh overflow-y-auto bg-background'
+      }
       style={{
         scrollSnapType: 'y mandatory',
-        height: '100vh', // Full viewport - content bleeding (TikTok style)
-        minHeight: '100vh',
+        ...(nativeApp ? { bottom: menuOffset } : {}),
+        ['--discover-slide' as string]: `calc(100dvh - ${menuOffset})`,
       }}
     >
       {/* Transparent header overlay */}

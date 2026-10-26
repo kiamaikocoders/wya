@@ -64,7 +64,7 @@ const ConversationsList = ({
                   onClick={() => navigate(`/chat/${conversation.id}`)}
                 >
                   <Avatar>
-                    <AvatarImage src="/placeholder.svg" alt={otherParticipant.name} />
+                    <AvatarImage src={otherParticipant.avatar_url || "/placeholder.svg"} alt={otherParticipant.name} />
                     <AvatarFallback>{otherParticipant.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div className="flex-grow min-w-0">
