@@ -184,6 +184,11 @@ export const updateService = {
       //   return;
       // }
 
+      // Google Play forbids prompting installed apps to update outside the Play Store.
+      if (Capacitor.isNativePlatform()) {
+        return;
+      }
+
       // If Live Updates didn't find anything, check for major APK updates
       const apkUpdateResult = await this.checkForAPKUpdate();
 
