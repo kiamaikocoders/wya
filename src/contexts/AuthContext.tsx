@@ -153,7 +153,30 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               'account_status' in profile && profile.account_status != null
                 ? profile.account_status
                 : 'active';
-            if (acct !== 'active' && !profileIsAdmin) {
+            if (acct === 'deactivated' && !profileIsAdmin) {
+              const ok =
+                typeof window !== 'undefined' &&
+                window.confirm(
+                  'This account is deactivated. Reactivate to continue using WYA? Your username is still reserved.',
+                );
+              if (!ok) {
+                await supabase.auth.signOut();
+                setUser(null);
+                setIsAdmin(false);
+                setLoading(false);
+                return;
+              }
+              const { error: reactivateErr } = await supabase.rpc('reactivate_own_account');
+              if (reactivateErr) {
+                await supabase.auth.signOut();
+                setUser(null);
+                setIsAdmin(false);
+                toast.error(reactivateErr.message || 'Could not reactivate account');
+                setLoading(false);
+                return;
+              }
+              toast.success('Account reactivated');
+            } else if (acct !== 'active' && !profileIsAdmin) {
               await supabase.auth.signOut();
               setUser(null);
               setIsAdmin(false);
@@ -408,7 +431,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           'account_status' in lockProfile && lockProfile.account_status != null
             ? lockProfile.account_status
             : 'active';
-        if (acct !== 'active' && !isAdminUser) {
+        if (acct === 'deactivated' && !isAdminUser) {
+          const ok =
+            typeof window !== 'undefined' &&
+            window.confirm(
+              'This account is deactivated. Reactivate to continue using WYA? Your username is still reserved.',
+            );
+          if (!ok) {
+            await supabase.auth.signOut();
+            throw new Error('Account is deactivated');
+          }
+          const { error: reactivateErr } = await supabase.rpc('reactivate_own_account');
+          if (reactivateErr) {
+            await supabase.auth.signOut();
+            throw new Error(reactivateErr.message || 'Could not reactivate account');
+          }
+          toast.success('Account reactivated');
+        } else if (acct !== 'active' && !isAdminUser) {
           await supabase.auth.signOut();
           const msg =
             acct === 'suspended'

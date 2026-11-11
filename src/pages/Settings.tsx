@@ -337,7 +337,7 @@ const Settings: React.FC = () => {
   const handleDeactivateAccount = async () => {
     if (
       !window.confirm(
-        'Deactivate your account? You will be signed out and will not be able to sign in again. Your profile and data are removed. This cannot be undone.'
+        'Deactivate your account? Your profile will be hidden and you will be signed out. Your username stays reserved — sign in again anytime to reactivate.'
       )
     ) {
       return;
@@ -351,7 +351,7 @@ const Settings: React.FC = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Failed to deactivate account. Is delete-my-account deployed?'
+          : 'Failed to deactivate account. Please try again.'
       );
     }
   };
@@ -721,8 +721,7 @@ const Settings: React.FC = () => {
             <CardHeader>
               <CardTitle className="text-red-400">Account deactivation</CardTitle>
               <CardDescription className="text-red-300">
-                Deactivate your account to end access permanently. You will be signed out; sign-in is disabled and
-                your profile data is removed through the secure account closure flow.
+                Hide your profile and sign out. Your username stays reserved. Sign in again anytime to reactivate.
               </CardDescription>
             </CardHeader>
             <CardContent>

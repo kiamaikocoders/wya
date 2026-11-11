@@ -28,7 +28,7 @@ async function fetchAdminIds(): Promise<string[]> {
   return (data ?? []).map((row: { user_id: string }) => row.user_id);
 }
 
-export type ProfileAccountStatus = 'active' | 'suspended' | 'banned' | 'deleted';
+export type ProfileAccountStatus = 'active' | 'deactivated' | 'suspended' | 'banned' | 'deleted';
 
 export interface AdminUser {
   id: string;
@@ -225,7 +225,7 @@ export const adminService = {
           } else if (status === 'suspended') {
             q = q.eq('account_status', 'suspended');
           } else if (status === 'inactive') {
-            q = q.in('account_status', ['suspended', 'banned', 'deleted']);
+            q = q.in('account_status', ['deactivated', 'suspended', 'banned', 'deleted']);
           }
         }
         if (search) {

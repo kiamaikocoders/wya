@@ -33,10 +33,13 @@ export const storyService = {
    */
   getAllStories: async (eventId?: number, limit = 50): Promise<Story[]> => {
     try {
+      const nowIso = new Date().toISOString();
       let query = supabase
         .from('stories')
         .select(STORY_PUBLIC_COLUMNS)
         .eq('moderation_status', 'verified')
+        .eq('status', 'active')
+        .gt('expires_at', nowIso)
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -50,6 +53,8 @@ export const storyService = {
         let q2 = supabase
           .from('stories')
           .select(STORY_PUBLIC_COLUMNS)
+          .eq('status', 'active')
+          .gt('expires_at', nowIso)
           .order('created_at', { ascending: false })
           .limit(limit);
         if (eventId) q2 = q2.eq('event_id', eventId);
@@ -136,6 +141,7 @@ export const storyService = {
    */
   getUngroupedStories: async (limit = 50): Promise<Story[]> => {
     try {
+      const nowIso = new Date().toISOString();
       let { data, error } = await supabase
         .from('stories')
         .select(`
@@ -144,6 +150,8 @@ export const storyService = {
         `)
         .is('event_id', null)
         .eq('moderation_status', 'verified')
+        .eq('status', 'active')
+        .gt('expires_at', nowIso)
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -155,6 +163,8 @@ export const storyService = {
           likes_count, comments_count, created_at, hashtags, status, is_featured, expires_at
         `)
           .is('event_id', null)
+          .eq('status', 'active')
+          .gt('expires_at', nowIso)
           .order('created_at', { ascending: false })
           .limit(limit));
       }
@@ -527,7 +537,7 @@ export const storyService = {
       const matches = storyData.content.match(hashtagRegex) || [];
       const hashtags = matches.map(tag => tag.substring(1));
 
-      // Create the insert data matching table schema
+      // Create the insert data matching table schema (live for 7 days)
       const insertData = {
         user_id: user.id,
         event_id: storyData.event_id,
@@ -537,6 +547,8 @@ export const storyService = {
         media_type: storyData.media_url ? (storyData.media_type || 'image') : null,
         hashtags: hashtags.length > 0 ? hashtags : [],
         moderation_status: 'pending' as const,
+        status: 'active' as const,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
       let { data, error } = await supabase

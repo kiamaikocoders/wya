@@ -1,7 +1,6 @@
 import { supabase } from './supabase';
 import { resolveAvatarUrl } from './avatar-url';
 import { toast } from 'sonner';
-import { getDeleteMyAccountUrl } from '@/lib/supabase-functions-url';
 import { MEDIA_CONSENT_VERSION } from '@/legal/policy-versions';
 import { PUBLIC_PROFILE_COLUMNS } from './profile-columns';
 
@@ -297,7 +296,7 @@ export const userService = {
   },
 
   /**
-   * Permanently deactivates the signed-in account (removes auth user and app data via delete-my-account).
+   * Soft-deactivate the signed-in account (keep auth + username; reactivate on next login).
    */
   deactivateAccount: async (): Promise<void> => {
     const {
@@ -305,34 +304,24 @@ export const userService = {
     } = await supabase.auth.getSession();
     if (!session?.access_token) throw new Error('Not signed in');
 
-    // Trigger Auth reauthentication email (emails/reauthentication.html) before delete
-    try {
-      await supabase.auth.reauthenticate();
-    } catch (e) {
-      console.warn('reauthenticate before deactivate', e);
-    }
-
-    const url = getDeleteMyAccountUrl();
-    if (!url) {
-      throw new Error(
-        'Account deactivation is not configured (missing VITE_SUPABASE_URL or delete-my-account function).'
-      );
-    }
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ require_reauth: false }),
-    });
-
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error((body as { error?: string }).error || 'Failed to deactivate account');
+    const { error } = await supabase.rpc('deactivate_own_account');
+    if (error) {
+      throw new Error(error.message || 'Failed to deactivate account');
     }
 
     await supabase.auth.signOut();
+  },
+
+  /** Restore a soft-deactivated account after sign-in. */
+  reactivateAccount: async (): Promise<void> => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error('Not signed in');
+
+    const { error } = await supabase.rpc('reactivate_own_account');
+    if (error) {
+      throw new Error(error.message || 'Failed to reactivate account');
+    }
   },
 };
