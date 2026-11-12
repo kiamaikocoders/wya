@@ -1,0 +1,32 @@
+/**
+ * Public media URL helpers (parity with wya-native).
+ *
+ * While the Cloudflare zone for wya254.com is Moved (registrar NS not on Cloudflare),
+ * cdn.wya254.com NXDOMAINs. Rewrite reads through the managed r2.dev public URL.
+ */
+export const CDN_PUBLIC_BASE = (
+  (import.meta.env.VITE_R2_PUBLIC_BASE_URL as string | undefined)?.trim() ||
+  'https://cdn.wya254.com'
+).replace(/\/$/, '');
+
+export const R2_DEV_PUBLIC_BASE =
+  'https://pub-877c858c39d64af79922f2d0de7096b3.r2.dev';
+
+export function resolvePublicMediaUrl(
+  url: string | null | undefined,
+): string | null {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith(`${CDN_PUBLIC_BASE}/`)) {
+    return `${R2_DEV_PUBLIC_BASE}${trimmed.slice(CDN_PUBLIC_BASE.length)}`;
+  }
+  if (trimmed === CDN_PUBLIC_BASE) return R2_DEV_PUBLIC_BASE;
+
+  if (trimmed.startsWith('https://cdn.wya254.com/')) {
+    return `${R2_DEV_PUBLIC_BASE}${trimmed.slice('https://cdn.wya254.com'.length)}`;
+  }
+
+  return trimmed;
+}

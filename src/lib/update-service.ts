@@ -43,7 +43,7 @@ export const updateService = {
       try {
         // Set Live Updates configuration first
         await LiveUpdates.setConfig({
-          appId: 'com.wya.whereyouat',
+          appId: 'com.wya254.app',
           channel: 'production',
           updateUrl: UPDATE_URL,
         });

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Heart, Share2, MapPin, Calendar, ChevronDown, ChevronUp, Volume2, VolumeX } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { resolvePublicMediaUrl } from '@/lib/media-url';
 import { useLocation, useNavigate } from 'react-router-dom';
 import HeartAnimation from './HeartAnimation';
 import { useDiscoverUI } from '@/contexts/DiscoverUIContext';
@@ -67,6 +68,8 @@ const ContentCard: React.FC<ContentCardProps> = ({
   onEventClick,
 }) => {
   const isVideo = content.media_type === 'video';
+  const mediaUrl = resolvePublicMediaUrl(content.media_url) || content.media_url || null;
+  const userImage = resolvePublicMediaUrl(content.user_image) || content.user_image || undefined;
   const navigate = useNavigate();
   const location = useLocation();
   const { toggleUI } = useDiscoverUI();
@@ -294,12 +297,12 @@ const ContentCard: React.FC<ContentCardProps> = ({
         onComplete={() => setShowHeartAnimation(false)}
       />
       {/* Media - Full bleed */}
-      {content.media_url ? (
+      {mediaUrl ? (
         <div className="absolute inset-0">
           {isVideo ? (
             <video
               ref={videoRef}
-              src={content.media_url}
+              src={mediaUrl}
               className="h-full w-full object-cover"
               loop
               muted={isMuted}
@@ -313,7 +316,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
             />
           ) : (
             <img
-              src={content.media_url}
+              src={mediaUrl}
               alt={content.title || content.content.slice(0, 50)}
               className="h-full w-full object-cover"
               loading="lazy"
@@ -445,7 +448,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
           <div className="flex flex-col items-center gap-2 shrink-0">
             {/* Profile picture - smaller */}
             <Avatar className="h-10 w-10 border border-white/30 shadow-lg">
-              <AvatarImage src={content.user_image || undefined} />
+              <AvatarImage src={userImage} />
               <AvatarFallback className="bg-kenya-orange/20 text-white font-semibold text-xs">
                 {displayName.charAt(0).toUpperCase()}
               </AvatarFallback>

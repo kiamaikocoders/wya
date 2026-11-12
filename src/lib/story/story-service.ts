@@ -33,13 +33,12 @@ export const storyService = {
    */
   getAllStories: async (eventId?: number, limit = 50): Promise<Story[]> => {
     try {
-      const nowIso = new Date().toISOString();
+      // Discover / event media — no Home Stories TTL filter.
       let query = supabase
         .from('stories')
         .select(STORY_PUBLIC_COLUMNS)
         .eq('moderation_status', 'verified')
         .eq('status', 'active')
-        .gt('expires_at', nowIso)
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -54,7 +53,6 @@ export const storyService = {
           .from('stories')
           .select(STORY_PUBLIC_COLUMNS)
           .eq('status', 'active')
-          .gt('expires_at', nowIso)
           .order('created_at', { ascending: false })
           .limit(limit);
         if (eventId) q2 = q2.eq('event_id', eventId);
@@ -141,7 +139,6 @@ export const storyService = {
    */
   getUngroupedStories: async (limit = 50): Promise<Story[]> => {
     try {
-      const nowIso = new Date().toISOString();
       let { data, error } = await supabase
         .from('stories')
         .select(`
@@ -151,7 +148,6 @@ export const storyService = {
         .is('event_id', null)
         .eq('moderation_status', 'verified')
         .eq('status', 'active')
-        .gt('expires_at', nowIso)
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -164,7 +160,6 @@ export const storyService = {
         `)
           .is('event_id', null)
           .eq('status', 'active')
-          .gt('expires_at', nowIso)
           .order('created_at', { ascending: false })
           .limit(limit));
       }

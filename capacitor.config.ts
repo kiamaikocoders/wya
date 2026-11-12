@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.wya.whereyouat',
+  appId: 'com.wya254.app',
   appName: 'WYA - Where You At',
   webDir: 'dist',
   server: {
@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
   // TEMPORARILY DISABLED: Causing app crashes on startup
   // TODO: Re-enable after fixing Live Updates configuration
   // liveUpdates: {
-  //   appId: 'com.wya.whereyouat',
+  //   appId: 'com.wya254.app',
   //   channel: 'production',
   //   // Using your stable custom domain - this URL doesn't change with deployments
   //   updateUrl: process.env.VITE_APP_URL || 'https://www.wya254.com',
