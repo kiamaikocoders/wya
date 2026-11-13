@@ -11,7 +11,7 @@ import { useDiscoverUI } from '@/contexts/DiscoverUIContext';
 
 export interface DiscoverContent {
   id: string | number;
-  type: 'story';
+  type: 'post' | 'discovery';
   title?: string;
   content: string;
   media_url?: string | null;
@@ -337,7 +337,8 @@ const ContentCard: React.FC<ContentCardProps> = ({
         {/* Bottom area - Event metadata (left) + Interactions (right) - Always visible */}
         <div 
           className={cn(
-            'flex items-end justify-between p-4 md:p-6 pb-4'
+            // Keep profile + actions in the thumb zone (not mid-frame).
+            'flex items-end justify-between px-4 md:px-6 pt-4 pb-5 md:pb-6'
           )}
         >
           {/* Bottom-left: Metadata with gradient background */}
@@ -403,7 +404,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
                           </div>
                           {eventMetadata.totalContent !== undefined && (
                             <div className="text-white/60">
-                              {eventMetadata.totalContent} {eventMetadata.totalContent === 1 ? 'story' : 'stories'}
+                              {eventMetadata.totalContent} {eventMetadata.totalContent === 1 ? 'post' : 'posts'}
                             </div>
                           )}
                         </div>

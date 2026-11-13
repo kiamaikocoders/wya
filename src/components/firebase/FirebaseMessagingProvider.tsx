@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { listenForForegroundMessages, refreshFcmToken } from '@/lib/fcm';
 import { playNotificationSound } from '@/lib/sounds';
@@ -27,7 +28,20 @@ export function FirebaseMessagingProvider({ children }: { children: React.ReactN
 
   useEffect(() => {
     return listenForForegroundMessages({
-      onReceive: () => playNotificationSound(),
+      onReceive: (payload) => {
+        playNotificationSound();
+        const title = payload?.title || 'WYA';
+        const body = payload?.body || 'New notification';
+        const link = payload?.link || '/notifications';
+        toast(title, {
+          description: body,
+          duration: 5200,
+          action: {
+            label: 'Open',
+            onClick: () => navigate(resolvePath(link)),
+          },
+        });
+      },
       onClick: (link) => navigate(resolvePath(link)),
     });
   }, [navigate]);

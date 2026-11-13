@@ -195,15 +195,15 @@ const StoryReels: React.FC<StoryReelsProps> = ({ stories, initialIndex = 0, onCl
                 </div>
               </div>
 
-              {/* Story Content */}
-              <div className="absolute bottom-20 left-4 right-4 pointer-events-auto">
-                <p className="text-white text-lg mb-4 leading-relaxed">
+              {/* Story Content — thumb zone */}
+              <div className="absolute bottom-6 left-4 right-20 pointer-events-auto">
+                <p className="text-white text-base mb-2 leading-relaxed line-clamp-3 drop-shadow">
                   {currentStory.content}
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="absolute bottom-8 right-4 flex flex-col gap-4 pointer-events-auto">
+              {/* Action Buttons — bottom-right thumb zone */}
+              <div className="absolute bottom-6 right-3 flex flex-col gap-3 pointer-events-auto">
                 <div className="flex flex-col items-center gap-1">
                   <Button
                     variant="ghost"

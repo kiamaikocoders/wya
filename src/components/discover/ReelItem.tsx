@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 
 interface ReelItemProps {
   id: string | number;
-  type: 'story';
+  type: 'post' | 'discovery';
   title?: string;
   content: string;
   media_url?: string | null;

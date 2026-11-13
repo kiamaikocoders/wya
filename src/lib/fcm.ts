@@ -95,7 +95,7 @@ export async function hasFcmToken(): Promise<boolean> {
 }
 
 export function listenForForegroundMessages(handlers: {
-  onReceive?: () => void;
+  onReceive?: (payload: { title: string; body: string; link: string }) => void;
   onClick?: (link: string) => void;
 }): () => void {
   let unsub: (() => void) | undefined;
@@ -104,9 +104,11 @@ export function listenForForegroundMessages(handlers: {
     if (!messaging) return;
     unsub = onMessage(messaging, (payload) => {
       const title = payload.notification?.title || payload.data?.title || 'WYA';
-      const body = payload.notification?.body || payload.data?.body || '';
+      const body = payload.notification?.body || payload.data?.body || 'New notification';
       const link = payload.data?.link || '/notifications';
-      handlers.onReceive?.();
+      // In-app popup while the tab is focused (custom UI via consumer).
+      handlers.onReceive?.({ title, body, link });
+      // Also surface a browser notification when permission allows.
       if (Notification.permission === 'granted') {
         const note = new Notification(title, { body, data: { link } });
         note.onclick = () => {

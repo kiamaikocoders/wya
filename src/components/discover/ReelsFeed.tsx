@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { storyService } from '@/lib/story/story-service';
 import { eventService } from '@/lib/event-service';
+import { supabase } from '@/lib/supabase';
 import ReelItem from './ReelItem';
 import { differenceInHours } from 'date-fns';
 
@@ -20,14 +20,35 @@ const getEngagementScore = (item: {
   const views = item.views_count || 0;
   const hoursAgo = differenceInHours(new Date(), new Date(item.created_at));
   const recencyBoost = Math.max(0, 24 - hoursAgo) * 0.5;
-  
+
   return likes * 2 + comments * 3 + views * 0.5 + recencyBoost;
 };
 
+function isVideoMedia(url: string | null | undefined): boolean {
+  return !!url && /\.(mp4|mov|webm|m3u8)(\?|$)/i.test(url);
+}
+
+function hasMediaUrl(url: string | null | undefined): boolean {
+  return typeof url === 'string' && url.trim().length > 0;
+}
+
 const ReelsFeed: React.FC<ReelsFeedProps> = ({ className }) => {
-  const { data: stories = [], isLoading: isLoadingStories } = useQuery({
-    queryKey: ['allStories'],
-    queryFn: () => storyService.getAllStories(),
+  // Discover reels = forum / discovery posts only (not Home Stories).
+  const { data: posts = [], isLoading: isLoadingPosts } = useQuery({
+    queryKey: ['discoverReelsPosts'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('forum_posts')
+        .select(
+          `id, user_id, event_id, title, content, media_url, likes_count, comments_count, views_count, created_at,
+           profiles:user_id(username, avatar_url, full_name)`,
+        )
+        .not('media_url', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data || [];
+    },
     staleTime: 1000 * 60,
   });
 
@@ -37,40 +58,45 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({ className }) => {
     staleTime: 1000 * 60 * 5,
   });
 
-  // Combine and sort content by engagement
   const feedContent = useMemo(() => {
-    const allContent = [
-      ...stories.map(story => ({
-        id: story.id,
-        type: 'story' as const,
-        title: story.caption || story.content.slice(0, 70),
-        content: story.content,
-        media_url: story.media_url,
-        media_type: story.media_type || 'image',
-        user_name: story.user_name || 'Anonymous',
-        user_image: story.user_image,
-        created_at: story.created_at,
-        likes_count: story.likes_count || 0,
-        comments_count: story.comments_count || 0,
-        views_count: 0,
-        event_id: story.event_id,
-        engagementScore: getEngagementScore(story),
-      })),
-    ];
+    const allContent = posts
+      .filter((row: any) => hasMediaUrl(row.media_url))
+      .map((row: any) => {
+        const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+        return {
+          id: row.id,
+          type: 'post' as const,
+          title: row.title || row.content?.slice(0, 70),
+          content: row.content || row.title || '',
+          media_url: row.media_url,
+          media_type: isVideoMedia(row.media_url) ? 'video' : 'image',
+          user_name: profile?.full_name || profile?.username || 'Anonymous',
+          user_image: profile?.avatar_url ?? null,
+          created_at: row.created_at,
+          likes_count: row.likes_count || 0,
+          comments_count: row.comments_count || 0,
+          views_count: row.views_count || 0,
+          event_id: row.event_id,
+          engagementScore: getEngagementScore({
+            likes_count: row.likes_count || 0,
+            comments_count: row.comments_count || 0,
+            views_count: row.views_count || 0,
+            created_at: row.created_at,
+          }),
+        };
+      });
 
-    // Sort by engagement score, then by recency
     return allContent.sort((a, b) => {
       if (b.engagementScore !== a.engagementScore) {
         return b.engagementScore - a.engagementScore;
       }
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
-  }, [stories]);
+  }, [posts]);
 
-  // Create event map for quick lookup
   const eventMap = useMemo(() => {
     const map = new Map<number, { title: string }>();
-    events.forEach(event => {
+    events.forEach((event) => {
       if (event.id) {
         map.set(event.id, { title: event.title });
       }
@@ -79,16 +105,14 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({ className }) => {
   }, [events]);
 
   const handleLike = (id: string | number) => {
-    // TODO: Implement like functionality
     console.log('Like:', id);
   };
 
   const handleShare = (id: string | number) => {
-    // TODO: Implement share functionality
     console.log('Share:', id);
   };
 
-  if (isLoadingStories) {
+  if (isLoadingPosts) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center text-white/70">
@@ -120,14 +144,14 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({ className }) => {
             Discover what's trending
           </h1>
           <p className="mt-2 text-sm text-white/70">
-            Scroll through the latest posts and stories from the community
+            Scroll through the latest posts from the community
           </p>
         </div>
 
         <div className="space-y-6">
           {feedContent.map((item) => {
             const eventInfo = item.event_id ? eventMap.get(item.event_id) : undefined;
-            
+
             return (
               <ReelItem
                 key={`${item.type}-${item.id}`}
@@ -157,4 +181,3 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({ className }) => {
 };
 
 export default ReelsFeed;
-

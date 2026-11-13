@@ -1,8 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { storyService } from '@/lib/story/story-service';
 import { eventService } from '@/lib/event-service';
-import { notificationService } from '@/lib/notification';
 import { supabase } from '@/lib/supabase';
 import { playLikeSound } from '@/lib/sounds';
 import EventDiscoverSection, { EventDiscoverGroup } from './EventDiscoverSection';
@@ -12,7 +10,7 @@ import { differenceInHours } from 'date-fns';
 interface DiscoverFeedProps {
   className?: string;
   onEventClick?: (eventId: number) => void;
-  onContentClick?: (contentId: string | number, type: 'story') => void;
+  onContentClick?: (contentId: string | number, type: 'post' | 'discovery') => void;
   targetContentId?: number;
   /** Called when content has loaded and sections are rendered - use to scroll to top */
   onContentReady?: () => void;
@@ -28,11 +26,161 @@ const getEngagementScore = (item: {
   const comments = item.comments_count || 0;
   const views = item.views_count || 0;
   const hoursAgo = differenceInHours(new Date(), new Date(item.created_at));
-  // Stronger recency so new posts (e.g. ghost / scheduled content) surface on Discover, not only viral items.
+  // Stronger recency so new posts surface on Discover, not only viral items.
   const recencyBoost = Math.max(0, 72 - hoursAgo) * 1.5;
 
   return likes * 2 + comments * 3 + views * 0.5 + recencyBoost;
 };
+
+function isVideoMedia(url: string | null | undefined): boolean {
+  return !!url && /\.(mp4|mov|webm|m3u8)(\?|$)/i.test(url);
+}
+
+function hasMediaUrl(url: string | null | undefined): boolean {
+  return typeof url === 'string' && url.trim().length > 0;
+}
+
+type DiscoverPostRow = {
+  id: number | string;
+  user_id: string;
+  event_id?: number | null;
+  title?: string | null;
+  content?: string | null;
+  media_url?: string | null;
+  likes_count?: number | null;
+  comments_count?: number | null;
+  views_count?: number | null;
+  created_at: string;
+  profiles?:
+    | { username: string | null; avatar_url: string | null; full_name: string | null }
+    | { username: string | null; avatar_url: string | null; full_name: string | null }[]
+    | null;
+};
+
+function profileFromRow(row: DiscoverPostRow) {
+  const p = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+  return {
+    user_name: p?.full_name || p?.username || 'Anonymous',
+    user_image: p?.avatar_url ?? null,
+  };
+}
+
+async function fetchDiscoverPosts(): Promise<DiscoverContent[]> {
+  const [postsRes, discoveryRes] = await Promise.all([
+    supabase
+      .from('forum_posts')
+      .select(
+        `id, user_id, event_id, title, content, media_url, likes_count, comments_count, views_count, created_at,
+         profiles:user_id(username, avatar_url, full_name)`,
+      )
+      .not('media_url', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(300),
+    supabase
+      .from('discovery_posts' as any)
+      .select(
+        `id, user_id, event_id, title, media_url, created_at,
+         profiles:user_id(username, avatar_url, full_name)`,
+      )
+      .order('created_at', { ascending: false })
+      .limit(300),
+  ]);
+
+  if (postsRes.error) {
+    console.error('[Discover] forum_posts query error:', postsRes.error);
+  }
+
+  let discoveryRows: DiscoverPostRow[] = (discoveryRes.data as DiscoverPostRow[]) || [];
+  if (discoveryRes.error) {
+    console.warn('[Discover] discovery_posts query error:', discoveryRes.error.message);
+    const retry = await supabase
+      .from('discovery_posts' as any)
+      .select(
+        `id, user_id, title, media_url, created_at,
+         profiles:user_id(username, avatar_url, full_name)`,
+      )
+      .order('created_at', { ascending: false })
+      .limit(300);
+    if (retry.error) {
+      console.warn('[Discover] discovery_posts retry failed:', retry.error.message);
+      discoveryRows = [];
+    } else {
+      discoveryRows = (retry.data as DiscoverPostRow[]) || [];
+    }
+  }
+
+  const posts: DiscoverContent[] = ((postsRes.data as DiscoverPostRow[]) || [])
+    .filter((row) => hasMediaUrl(row.media_url))
+    .map((row) => {
+      const { user_name, user_image } = profileFromRow(row);
+      return {
+        id: row.id,
+        type: 'post' as const,
+        title: row.title || row.content?.slice(0, 70) || 'Post on WYA',
+        content: row.content || row.title || '',
+        media_url: row.media_url,
+        media_type: isVideoMedia(row.media_url) ? 'video' : 'image',
+        user_id: row.user_id,
+        user_name,
+        user_image,
+        created_at: row.created_at,
+        likes_count: row.likes_count || 0,
+        comments_count: row.comments_count || 0,
+        views_count: row.views_count || 0,
+        event_id: row.event_id ?? undefined,
+        engagementScore: getEngagementScore({
+          likes_count: row.likes_count || 0,
+          comments_count: row.comments_count || 0,
+          views_count: row.views_count || 0,
+          created_at: row.created_at,
+        }),
+      };
+    });
+
+  const discovery: DiscoverContent[] = discoveryRows
+    .filter((row) => hasMediaUrl(row.media_url))
+    .map((row) => {
+      const { user_name, user_image } = profileFromRow(row);
+      return {
+        id: `discovery-${row.id}`,
+        type: 'discovery' as const,
+        title: row.title || 'On WYA',
+        content: row.title || '',
+        media_url: row.media_url,
+        media_type: isVideoMedia(row.media_url) ? 'video' : 'image',
+        user_id: row.user_id,
+        user_name,
+        user_image,
+        created_at: row.created_at,
+        likes_count: 0,
+        comments_count: 0,
+        views_count: 0,
+        event_id: row.event_id ?? undefined,
+        engagementScore: getEngagementScore({
+          likes_count: 0,
+          comments_count: 0,
+          views_count: 0,
+          created_at: row.created_at,
+        }),
+      };
+    });
+
+  // Dedupe by media URL so the same asset isn't shown twice
+  const seenMedia = new Set<string>();
+  return [...posts, ...discovery]
+    .sort((a, b) => {
+      if ((b.engagementScore || 0) !== (a.engagementScore || 0)) {
+        return (b.engagementScore || 0) - (a.engagementScore || 0);
+      }
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    })
+    .filter((item) => {
+      const key = item.media_url || String(item.id);
+      if (seenMedia.has(key)) return false;
+      seenMedia.add(key);
+      return true;
+    });
+}
 
 const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, onContentClick, targetContentId, onContentReady }) => {
   const queryClient = useQueryClient();
@@ -60,37 +208,27 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
     refetchOnWindowFocus: true,
   });
 
-  // Fetch ungrouped stories for Community Discover section
-  const { data: ungroupedStories = [], isLoading: isLoadingUngroupedStories } = useQuery({
-    queryKey: ['ungroupedStories'],
-    queryFn: () => storyService.getUngroupedStories(80),
+  // Discover = durable forum / discovery posts only. Home Stories never appear here.
+  const { data: discoverContent = [], isLoading: isLoadingContent } = useQuery({
+    queryKey: ['discoverPosts'],
+    queryFn: fetchDiscoverPosts,
     staleTime: 0,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
 
-  // Time-ordered verified stories with an event (no mega .in('event_id', ...) — avoids PostgREST limits and missing new posts).
-  const { data: eventStories = [], isLoading: isLoadingEventStories } = useQuery({
-    queryKey: ['discoverRecentEventStories'],
-    queryFn: () => storyService.getRecentVerifiedEventStoriesForDiscover(600),
-    staleTime: 0,
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
-  });
-
-  const storyBackedEventIds = useMemo(() => {
-    const ids = eventStories
-      .map(s => s.event_id)
-      .map(id => (typeof id === 'number' ? id : Number(id)))
+  const postBackedEventIds = useMemo(() => {
+    const ids = discoverContent
+      .map((c) => c.event_id)
+      .map((id) => (typeof id === 'number' ? id : Number(id)))
       .filter((id): id is number => Number.isFinite(id));
     return [...new Set(ids)];
-  }, [eventStories]);
+  }, [discoverContent]);
 
   const missingDiscoverEventIds = useMemo(() => {
-    const inPage = new Set(events.map(e => e.id).filter((id): id is number => id != null));
-    const need = [...new Set(storyBackedEventIds)];
-    return need.filter(id => !inPage.has(id));
-  }, [events, storyBackedEventIds]);
+    const inPage = new Set(events.map((e) => e.id).filter((id): id is number => id != null));
+    return postBackedEventIds.filter((id) => !inPage.has(id));
+  }, [events, postBackedEventIds]);
 
   const { data: discoverExtraEvents = [] } = useQuery({
     queryKey: ['discoverEventsByIds', missingDiscoverEventIds.sort((a, b) => a - b).join(',')],
@@ -111,111 +249,58 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
     return Array.from(byId.values());
   }, [events, discoverExtraEvents]);
 
-  const isLoadingStories = isLoadingEventStories || isLoadingUngroupedStories;
-
-  // Track active section for scroll snapping
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const sectionsRef = useRef<(HTMLDivElement | null)[]>([]);
   const hasScrolledToTarget = useRef(false);
 
-  // Combine and transform content
   const allContent = useMemo(() => {
-    // Create event map for quick lookup
     const eventMap = new Map<number, { id: number; title: string }>();
-    eventsForDiscover.forEach(event => {
+    eventsForDiscover.forEach((event) => {
       if (event.id) {
-        eventMap.set(event.id, {
-          id: event.id,
-          title: event.title,
-        });
+        eventMap.set(event.id, { id: event.id, title: event.title });
       }
     });
 
-    const content: DiscoverContent[] = [
-      ...eventStories.map(story => {
-        const eventInfo = story.event_id ? eventMap.get(story.event_id) : undefined;
-        return {
-          id: story.id,
-          type: 'story' as const,
-          title: story.caption || story.content.slice(0, 70),
-          content: story.content,
-          media_url: story.media_url,
-          media_type: story.media_type || 'image',
-          user_id: story.user_id,
-          user_name: story.user_name || 'Anonymous',
-          user_image: story.user_image,
-          created_at: story.created_at,
-          likes_count: story.likes_count || 0,
-          comments_count: story.comments_count || 0,
-          views_count: 0,
-          event_id: story.event_id,
-          event_title: eventInfo?.title,
-          engagementScore: getEngagementScore(story),
-        };
-      }),
-      ...ungroupedStories.map(story => {
-        return {
-          id: story.id,
-          type: 'story' as const,
-          title: story.caption || story.content.slice(0, 70),
-          content: story.content,
-          media_url: story.media_url,
-          media_type: story.media_type || 'image',
-          user_id: story.user_id,
-          user_name: story.user_name || 'Anonymous',
-          user_image: story.user_image,
-          created_at: story.created_at,
-          likes_count: story.likes_count || 0,
-          comments_count: story.comments_count || 0,
-          views_count: 0,
-          event_id: undefined,
-          event_title: undefined,
-          engagementScore: getEngagementScore(story),
-        };
-      }),
-    ];
-
-    return content;
-  }, [eventStories, ungroupedStories, eventsForDiscover]);
-
+    return discoverContent.map((item) => ({
+      ...item,
+      event_title: item.event_id ? eventMap.get(item.event_id)?.title : item.event_title,
+    }));
+  }, [discoverContent, eventsForDiscover]);
 
   // Group content by event
   const eventGroups = useMemo(() => {
-    // Create event map
-    const eventMap = new Map<number, {
-      id: number;
-      title: string;
-      date: string;
-      location: string;
-      image_url?: string;
-    }>();
+    const eventMap = new Map<
+      number,
+      {
+        id: number;
+        title: string;
+        date: string;
+        location: string;
+        image_url?: string;
+      }
+    >();
 
-    eventsForDiscover.forEach(event => {
+    eventsForDiscover.forEach((event) => {
       if (event.id) {
         eventMap.set(event.id, {
           id: event.id,
           title: event.title,
           date: event.date,
-          end_date: event.end_date ?? undefined,
           location: event.location,
           image_url: event.image_url,
         });
       }
     });
 
-    // Group content by event_id
     const grouped = new Map<number | 'ungrouped', DiscoverContent[]>();
 
-    allContent.forEach(item => {
-      // Always include content, whether it has event_id or not
+    allContent.forEach((item) => {
       if (item.event_id) {
-        // Content with event_id - group by event
         if (!grouped.has(item.event_id)) {
           grouped.set(item.event_id, []);
         }
         grouped.get(item.event_id)!.push(item);
       } else {
-        // Content without event_id - group as "ungrouped"
         if (!grouped.has('ungrouped')) {
           grouped.set('ungrouped', []);
         }
@@ -223,12 +308,9 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
       }
     });
 
-    // Convert to EventDiscoverGroup array and sort
     const groups: EventDiscoverGroup[] = Array.from(grouped.entries())
       .map(([eventIdOrUngrouped, content]) => {
-        // Handle ungrouped content (no event_id)
         if (eventIdOrUngrouped === 'ungrouped') {
-          // Sort content by engagement score, then recency
           const sortedContent = content.sort((a, b) => {
             if ((b.engagementScore || 0) !== (a.engagementScore || 0)) {
               return (b.engagementScore || 0) - (a.engagementScore || 0);
@@ -236,43 +318,36 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
             return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
           });
 
-          // Show the full merged pool (ghost/community posts without an event were capped at 5 before,
-          // so new verified stories never appeared). Cap at 60 for carousel performance.
-          const topContent = sortedContent.slice(0, 60);
-
           return {
             event: {
-              id: 0, // Virtual ID for ungrouped
+              id: 0,
               title: 'Community Discover',
               date: new Date().toISOString(),
               location: 'Various Locations',
             },
-            content: topContent,
+            content: sortedContent.slice(0, 60),
             totalContent: content.length,
           };
         }
 
-        // Handle content with event_id
         const eventId = eventIdOrUngrouped as number;
         let event = eventMap.get(eventId);
-        
-        // If event not found, create placeholder (events may still be loading)
+
         if (!event) {
-          // Try to get event info from the content itself (if available)
           const firstContent = content[0];
           event = {
             id: eventId,
-            title: `Event #${eventId}`,
+            title: firstContent?.event_title || `Event #${eventId}`,
             date: firstContent?.created_at || new Date().toISOString(),
             location: 'Location TBD',
           };
-          // Only log warning if events have finished loading
           if (!isLoadingEvents) {
-            console.warn(`Event ${eventId} not found in eventMap after events loaded. Events count: ${eventsForDiscover.length}`);
+            console.warn(
+              `Event ${eventId} not found in eventMap after events loaded. Events count: ${eventsForDiscover.length}`,
+            );
           }
         }
 
-        // Sort content by engagement score, then recency
         const sortedContent = content.sort((a, b) => {
           if ((b.engagementScore || 0) !== (a.engagementScore || 0)) {
             return (b.engagementScore || 0) - (a.engagementScore || 0);
@@ -288,7 +363,6 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
       })
       .filter((group): group is EventDiscoverGroup => group !== null && group.content.length > 0)
       .sort((a, b) => {
-        // Sort events by most recent content first
         const aLatest = new Date(a.content[0]?.created_at || 0).getTime();
         const bLatest = new Date(b.content[0]?.created_at || 0).getTime();
         return bLatest - aLatest;
@@ -297,51 +371,38 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
     return groups;
   }, [allContent, eventsForDiscover, isLoadingEvents]);
 
-  // Find target content and scroll to it
   useEffect(() => {
-    if (!targetContentId || hasScrolledToTarget.current || eventGroups.length === 0 || isLoadingStories) return;
+    if (!targetContentId || hasScrolledToTarget.current || eventGroups.length === 0 || isLoadingContent) return;
 
-    // Find which event group contains the target content
     let targetGroupIndex = -1;
-    let targetContentIndex = -1;
 
     for (let i = 0; i < eventGroups.length; i++) {
       const group = eventGroups[i];
-      const contentIndex = group.content.findIndex(c => 
-        c.id === targetContentId || String(c.id) === String(targetContentId)
+      const contentIndex = group.content.findIndex(
+        (c) => c.id === targetContentId || String(c.id) === String(targetContentId),
       );
       if (contentIndex !== -1) {
         targetGroupIndex = i;
-        targetContentIndex = contentIndex;
         break;
       }
     }
 
     if (targetGroupIndex !== -1 && sectionsRef.current[targetGroupIndex]) {
-      // Scroll to the section containing the target content
-      // Use a longer delay to ensure all content is fully rendered
       setTimeout(() => {
         const section = sectionsRef.current[targetGroupIndex];
         if (section) {
           section.scrollIntoView({ behavior: 'smooth', block: 'start' });
           hasScrolledToTarget.current = true;
         }
-      }, 500); // Delay to ensure content is rendered
+      }, 500);
     } else if (targetGroupIndex === -1) {
-      // Content not found, mark as scrolled to avoid infinite loops
       hasScrolledToTarget.current = true;
     }
-  }, [targetContentId, eventGroups, isLoadingStories]);
+  }, [targetContentId, eventGroups, isLoadingContent]);
 
-  // Notify parent when content has loaded so it can scroll to top (start at most recent)
   const hasCalledContentReady = useRef(false);
   useEffect(() => {
-    if (
-      !onContentReady ||
-      targetContentId ||
-      isLoadingStories ||
-      eventGroups.length === 0
-    ) {
+    if (!onContentReady || targetContentId || isLoadingContent || eventGroups.length === 0) {
       return;
     }
     if (hasCalledContentReady.current) return;
@@ -356,9 +417,8 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [onContentReady, targetContentId, isLoadingStories, eventGroups.length]);
+  }, [onContentReady, targetContentId, isLoadingContent, eventGroups.length]);
 
-  // Intersection Observer for active section detection
   useEffect(() => {
     const observers = sectionsRef.current.map((section, index) => {
       if (!section) return null;
@@ -374,7 +434,7 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
         {
           threshold: 0.5,
           rootMargin: '-20% 0px -20% 0px',
-        }
+        },
       );
 
       observer.observe(section);
@@ -382,72 +442,87 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
     });
 
     return () => {
-      observers.forEach(observer => observer?.disconnect());
+      observers.forEach((observer) => observer?.disconnect());
     };
   }, [eventGroups.length]);
 
   const handleLike = async (id: string | number) => {
     try {
-      // Find the content item to determine its type
-      const contentItem = allContent.find(item => item.id === id);
-      if (!contentItem) {
-        console.error('Content not found for like:', id);
+      const contentItem = allContent.find((item) => item.id === id);
+      if (!contentItem || contentItem.type !== 'post') {
         return;
       }
 
-      // Call appropriate like function based on content type
-      if (contentItem.type === 'story') {
-        // Check if already liked to determine if we're liking or unliking
-        const wasLiked = await storyService.hasUserLikedStory(Number(id));
-        
-        // storyService.likeStory is a toggle: returns true if liked, false if unliked
-        const success = await storyService.likeStory(Number(id));
-        
-        // Optimistically update the cache immediately
-        queryClient.setQueryData(['allStories'], (oldData: any) => {
-          if (!oldData) return oldData;
-          return oldData.map((story: any) => {
-            if (story.id === Number(id)) {
-              // If success is true, we just liked it (increment)
-              // If success is false, we just unliked it (decrement)
-              const newCount = success 
-                ? (story.likes_count || 0) + 1
-                : Math.max((story.likes_count || 0) - 1, 0);
-              return { ...story, likes_count: newCount };
-            }
-            return story;
-          });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const postId = Number(id);
+      if (!Number.isFinite(postId)) return;
+
+      const { data: existing } = await supabase
+        .from('post_likes')
+        .select('id')
+        .eq('post_id', postId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      let liked = false;
+      if (existing) {
+        const { error } = await supabase
+          .from('post_likes')
+          .delete()
+          .eq('post_id', postId)
+          .eq('user_id', user.id);
+        if (error) throw error;
+        liked = false;
+      } else {
+        const { error } = await supabase.from('post_likes').insert({
+          post_id: postId,
+          user_id: user.id,
         });
-        
-        // Invalidate to refetch and sync with database
-        queryClient.invalidateQueries({ queryKey: ['allStories'], refetchType: 'active' });
-        
-        // Only send notification if it was a new like (success === true)
-        if (success) {
-          playLikeSound();
-          await sendLikeNotification(contentItem.user_id, 'story', Number(id), contentItem.title || contentItem.content.slice(0, 50));
-        }
+        if (error) throw error;
+        liked = true;
+      }
+
+      queryClient.setQueryData(['discoverPosts'], (oldData: DiscoverContent[] | undefined) => {
+        if (!oldData) return oldData;
+        return oldData.map((item) => {
+          if (item.id !== id) return item;
+          const nextCount = liked
+            ? (item.likes_count || 0) + 1
+            : Math.max((item.likes_count || 0) - 1, 0);
+          return { ...item, likes_count: nextCount };
+        });
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['discoverPosts'], refetchType: 'active' });
+
+      if (liked) {
+        playLikeSound();
+        await sendLikeNotification(
+          contentItem.user_id,
+          'post',
+          postId,
+          contentItem.title || contentItem.content.slice(0, 50),
+        );
       }
     } catch (error) {
       console.error('Error handling like:', error);
     }
   };
 
-  // Helper function to send like notification
   const sendLikeNotification = async (
     creatorUserId: string,
     resourceType: string,
     resourceId: number,
-    contentTitle: string
+    contentTitle: string,
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || user.id === creatorUserId) {
-        // Don't send notification if user is liking their own content
         return;
       }
 
-      // Get liker's name
       const { data: likerProfile } = await supabase
         .from('profiles')
         .select('username, full_name')
@@ -456,12 +531,11 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
 
       const likerName = likerProfile?.full_name || likerProfile?.username || 'Someone';
 
-      // Use database function to create notification (bypasses RLS)
       const { error } = await supabase.rpc('create_like_notification', {
         p_user_id: creatorUserId,
         p_type: 'system',
         p_title: 'New Like',
-        p_message: `${likerName} liked your story: "${contentTitle.slice(0, 50)}${contentTitle.length > 50 ? '...' : ''}"`,
+        p_message: `${likerName} liked your post: "${contentTitle.slice(0, 50)}${contentTitle.length > 50 ? '...' : ''}"`,
         p_resource_type: resourceType,
         p_resource_id: resourceId,
         p_link: `/discover/${resourceId}`,
@@ -473,40 +547,21 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
       }
     } catch (error) {
       console.error('Error sending like notification:', error);
-      // Don't fail the like operation if notification fails
     }
   };
 
   const handleShare = (id: string | number) => {
-    // TODO: Implement share functionality
-    console.log('Share:', id);
     if (navigator.share) {
-      navigator.share({
-        title: 'Check this out on WYA',
-        url: window.location.href,
-      }).catch(() => {
-        // Share failed or cancelled
-      });
+      navigator
+        .share({
+          title: 'Check this out on WYA',
+          url: window.location.href,
+        })
+        .catch(() => {});
     }
   };
 
-  // Debug logging (remove in production)
-  useEffect(() => {
-    const storiesCount = eventStories.length + ungroupedStories.length;
-    console.log('Discover Feed Debug:', {
-      storiesCount,
-      eventsCount: eventsForDiscover.length,
-      allContentCount: allContent.length,
-      eventGroupsCount: eventGroups.length,
-      eventGroups: eventGroups.map(g => ({
-        eventTitle: g.event.title,
-        contentCount: g.content.length,
-        totalContent: g.totalContent,
-      })),
-    });
-  }, [eventStories.length, ungroupedStories.length, eventsForDiscover.length, allContent.length, eventGroups.length]);
-
-  if (isLoadingStories) {
+  if (isLoadingContent) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center text-white/70">
@@ -522,34 +577,24 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
       <div className="flex min-h-screen flex-col items-center justify-center text-center text-white/70">
         <p className="text-sm uppercase tracking-[0.3em] text-gradient-orange-accent">Discover</p>
         <h2 className="mt-4 text-3xl font-semibold text-white">
-          {allContent.length === 0 
-            ? 'No content available yet.' 
-            : 'No content to display.'}
+          {allContent.length === 0 ? 'No content available yet.' : 'No content to display.'}
         </h2>
         <p className="mt-2 max-w-md text-sm text-white/60">
           {allContent.length === 0
             ? 'Check back soon for recaps, throwbacks, and the next wave of community highlights.'
             : 'Content is being processed. Please refresh the page.'}
         </p>
-        {allContent.length > 0 && (
-          <p className="mt-4 text-xs text-white/40">
-            Found {allContent.length} items but couldn't group them.
-          </p>
-        )}
       </div>
     );
   }
 
   return (
     <div className={className}>
-      {/* Header removed - using transparent header in DiscoverPage instead */}
-      {/* Event Sections with Scroll Snapping - TikTok style */}
       <div className="space-y-0">
         {eventGroups.map((eventGroup, index) => {
-          // Find if this group contains the target content
-          const targetContentIndex = targetContentId 
-            ? eventGroup.content.findIndex(c => 
-                c.id === targetContentId || String(c.id) === String(targetContentId)
+          const targetContentIndex = targetContentId
+            ? eventGroup.content.findIndex(
+                (c) => c.id === targetContentId || String(c.id) === String(targetContentId),
               )
             : -1;
           const initialIndex = targetContentIndex !== -1 ? targetContentIndex : 0;
@@ -566,11 +611,9 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
                 eventGroup={eventGroup}
                 isActive={activeSectionIndex === index}
                 initialContentIndex={targetContentIndex !== -1 ? initialIndex : undefined}
-                onContentChange={(contentIndex) => {
-                  console.log(`Event ${eventGroup.event.id}, Content ${contentIndex}`);
-                }}
+                onContentChange={() => {}}
                 onExpand={(contentId) => {
-                  const content = eventGroup.content.find(c => c.id === contentId);
+                  const content = eventGroup.content.find((c) => c.id === contentId);
                   if (content) {
                     onContentClick?.(contentId, content.type);
                   }
@@ -587,4 +630,3 @@ const DiscoverFeed: React.FC<DiscoverFeedProps> = ({ className, onEventClick, on
 };
 
 export default DiscoverFeed;
-
