@@ -3,9 +3,9 @@
     {
       "allowed": {
         "origins": [
-          "https://admin.wya254.com",
-          "https://www.wya254.com",
-          "https://wya254.com",
+          "https://admin.wya254.org",
+          "https://www.wya254.org",
+          "https://wya254.org",
           "http://localhost:5173",
           "http://localhost:3000",
           "http://localhost:8080",

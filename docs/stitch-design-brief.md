@@ -1,6 +1,6 @@
 # WYA — Google Stitch design brief
 
-Source: codebase inventory (`/src/App.tsx`, `src/index.css`, `tailwind.config.ts`, layout components, `capacitor.config.ts`). Use this document as global context when using **Google Stitch** (or similar) for **redesign** mockups. Product in code: **WYA — “Where You At”**, Kenya-focused events. Domain referenced for native builds: **https://www.wya254.com** (254 = Kenya country code).
+Source: codebase inventory (`/src/App.tsx`, `src/index.css`, `tailwind.config.ts`, layout components, `capacitor.config.ts`). Use this document as global context when using **Google Stitch** (or similar) for **redesign** mockups. Product in code: **WYA — “Where You At”**, Kenya-focused events. Domain referenced for native builds: **https://www.wya254.org** (254 = Kenya country code).
 
 ---
 

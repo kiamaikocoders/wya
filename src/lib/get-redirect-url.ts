@@ -11,8 +11,9 @@
 import { PUBLIC_SITE_ORIGIN } from '@/lib/site-origins';
 
 const DEFAULT_ORIGINS = [
-  'https://www.wya254.com',
-  'https://wya254.com',
+  'https://www.wya254.org',
+  'https://wya254.org',
+  'https://admin.wya254.org',
   'http://localhost:8080',
   'http://localhost:5173',
   'http://127.0.0.1:8080',

@@ -96,7 +96,7 @@ const EmailSettingsPanel: React.FC<{ embedded?: boolean }> = ({ embedded = false
 
   const settings: SystemSettingsMap = settingsQuery.data ?? {};
   const fromEmail = String(
-    unwrapJsonValue(settings['email.from_email']?.value) ?? 'team@wya254.com'
+    unwrapJsonValue(settings['email.from_email']?.value) ?? 'team@wya254.org'
   ).replace(/^"|"$/g, '');
   const fromName = String(
     unwrapJsonValue(settings['email.from_name']?.value) ?? 'WYA'
@@ -285,7 +285,7 @@ const EmailSettingsPanel: React.FC<{ embedded?: boolean }> = ({ embedded = false
             label="Test delivery"
             value={testToDraft}
             onChange={setTestToDraft}
-            placeholder="team@wya254.com"
+            placeholder="team@wya254.org"
             actionLabel="Send test"
             pending={testEmailMutation.isPending}
             onAction={() => testEmailMutation.mutate()}

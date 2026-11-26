@@ -298,7 +298,7 @@ serve(async (req) => {
           fromEmail: String(
             Deno.env.get("EMAIL_FROM")?.trim() ||
               settings["email.from_email"] ||
-              "team@wya254.com"
+              "team@wya254.org"
           ),
           fromName: String(
             Deno.env.get("EMAIL_FROM_NAME")?.trim() ||
@@ -310,7 +310,7 @@ serve(async (req) => {
           smtpPassSet: Boolean(resendKey),
           smtpPassSource: source,
           siteName: String(settings["platform.site_name"] ?? "WYA"),
-          siteUrl: String(settings["platform.site_url"] ?? "https://www.wya254.com"),
+          siteUrl: String(settings["platform.site_url"] ?? "https://www.wya254.org"),
           note:
             source === "env"
               ? "RESEND_API_KEY is set on the Edge Function environment."
@@ -439,7 +439,7 @@ serve(async (req) => {
       const oneSignalAppId = Deno.env.get("ONESIGNAL_APP_ID") ?? "";
       const oneSignalApiKey = Deno.env.get("ONESIGNAL_REST_API_KEY") ?? "";
       const siteUrl =
-        (await loadSharedEmailSettings(admin)).siteUrl || "https://www.wya254.com";
+        (await loadSharedEmailSettings(admin)).siteUrl || "https://www.wya254.org";
 
       for (const userId of recipientIds) {
         if (sendEmail) {

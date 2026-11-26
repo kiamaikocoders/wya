@@ -1,6 +1,6 @@
 /**
  * Public consumer site vs admin console origins.
- * Production: www.wya254.com (app) · admin.wya254.com (ops).
+ * Production: www.wya254.org (app) · admin.wya254.org (ops).
  * Localhost keeps both on the same origin via `/admin` paths.
  */
 
@@ -13,12 +13,12 @@ const trimOrigin = (value: string | undefined): string | undefined => {
 /** Consumer / marketing / auth app origin. */
 export const PUBLIC_SITE_ORIGIN =
   trimOrigin(import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) ||
-  'https://www.wya254.com';
+  'https://www.wya254.org';
 
 /** Admin console origin. */
 export const ADMIN_SITE_ORIGIN =
   trimOrigin(import.meta.env.VITE_ADMIN_SITE_URL as string | undefined) ||
-  'https://admin.wya254.com';
+  'https://admin.wya254.org';
 
 /**
  * Whether the hostname is a local Vite/dev host (single-origin admin + app).
@@ -32,7 +32,7 @@ export function isLocalDevHost(hostname = typeof window !== 'undefined' ? window
  */
 export function isAdminHostname(hostname = typeof window !== 'undefined' ? window.location.hostname : ''): boolean {
   if (!hostname) return false;
-  if (hostname === 'admin.wya254.com') return true;
+  if (hostname === 'admin.wya254.org') return true;
   const configured = trimOrigin(import.meta.env.VITE_ADMIN_SITE_URL as string | undefined);
   if (configured) {
     try {

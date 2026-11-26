@@ -35,7 +35,7 @@ export const PRIVACY_PAGE = {
     },
     {
       title: '5. Contact',
-      body: `Privacy questions: ${CONTACT_PRIVACY_EMAIL} · Full policy available in-app and on wya254.com.`,
+      body: `Privacy questions: ${CONTACT_PRIVACY_EMAIL} · Full policy available in-app and on wya254.org.`,
     },
   ] satisfies LegalSection[],
   footer: `Last updated: ${TERMS_EFFECTIVE_LABEL} · Eventsphere Ltd`,
@@ -67,7 +67,7 @@ export const TERMS_PAGE = {
     },
     {
       title: '5. Contact',
-      body: `Terms questions: ${CONTACT_TERMS_EMAIL} · Full terms on wya254.com/terms-of-service.`,
+      body: `Terms questions: ${CONTACT_TERMS_EMAIL} · Full terms on wya254.org/terms-of-service.`,
     },
   ] satisfies LegalSection[],
   footer: `Last updated: ${TERMS_EFFECTIVE_LABEL} · Eventsphere Ltd`,

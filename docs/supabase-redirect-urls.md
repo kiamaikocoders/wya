@@ -19,15 +19,18 @@ http://localhost:8080/signup
 
 ---
 
-## 🟢 Production (wya254.com)
+## 🟢 Production (wya254.org)
 
 ```
-https://www.wya254.com/auth/callback
-https://www.wya254.com/auth/confirm
-https://www.wya254.com/reset-password
-https://www.wya254.com/forgot-password
-https://www.wya254.com/login
-https://www.wya254.com/signup
+https://www.wya254.org/auth/callback
+https://www.wya254.org/auth/confirm
+https://www.wya254.org/reset-password
+https://www.wya254.org/forgot-password
+https://www.wya254.org/login
+https://www.wya254.org/signup
+https://admin.wya254.org/admin
+https://admin.wya254.org/auth/callback
+https://admin.wya254.org/auth/confirm
 ```
 
 ---
@@ -51,28 +54,28 @@ link returns to the same host that stored the pending profile photo.
 
 ### 1. Email Confirmation (Signup)
 - **Development**: `http://localhost:8080/auth/callback`
-- **Production**: `https://www.wya254.com/auth/callback`
+- **Production**: `https://www.wya254.org/auth/callback`
 - **Alternative**: `http://localhost:8080/auth/confirm` (also works)
 
 ### 2. Password Reset
 - **Development**: `http://localhost:8080/reset-password`
-- **Production**: `https://www.wya254.com/reset-password`
+- **Production**: `https://www.wya254.org/reset-password`
 
 ### 3. Magic Link (Passwordless Login)
 - **Development**: `http://localhost:8080/auth/callback`
-- **Production**: `https://www.wya254.com/auth/callback`
+- **Production**: `https://www.wya254.org/auth/callback`
 
 ### 4. Email Change Confirmation
 - **Development**: `http://localhost:8080/auth/callback`
-- **Production**: `https://www.wya254.com/auth/callback`
+- **Production**: `https://www.wya254.org/auth/callback`
 
 ### 5. User Invitation
 - **Development**: `http://localhost:8080/auth/callback`
-- **Production**: `https://www.wya254.com/auth/callback`
+- **Production**: `https://www.wya254.org/auth/callback`
 
 ### 6. Reauthentication
 - **Development**: `http://localhost:8080/auth/callback`
-- **Production**: `https://www.wya254.com/auth/callback`
+- **Production**: `https://www.wya254.org/auth/callback`
 
 ---
 
@@ -91,7 +94,7 @@ link returns to the same host that stored the pending profile photo.
 Also set the **Site URL** in Supabase:
 
 - **Development**: `http://localhost:8080`
-- **Production**: `https://www.wya254.com`
+- **Production**: `https://www.wya254.org`
 
 **Note**: You can only set one Site URL at a time. Use production for production, and switch to localhost when developing locally.
 
@@ -113,12 +116,12 @@ http://localhost:8080/signup
 
 **Production:**
 ```
-https://www.wya254.com/auth/callback
-https://www.wya254.com/auth/confirm
-https://www.wya254.com/reset-password
-https://www.wya254.com/forgot-password
-https://www.wya254.com/login
-https://www.wya254.com/signup
+https://www.wya254.org/auth/callback
+https://www.wya254.org/auth/confirm
+https://www.wya254.org/reset-password
+https://www.wya254.org/forgot-password
+https://www.wya254.org/login
+https://www.wya254.org/signup
 ```
 
 ---

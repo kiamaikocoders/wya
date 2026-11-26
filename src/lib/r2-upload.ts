@@ -4,7 +4,7 @@ import type { UploadResult } from '@/lib/storage-service';
 /** Public CDN base for R2 objects (custom domain on wya-media). */
 export const R2_PUBLIC_BASE_URL = (
   (import.meta.env.VITE_R2_PUBLIC_BASE_URL as string | undefined)?.trim() ||
-  'https://cdn.wya254.com'
+  'https://cdn.wya254.org'
 ).replace(/\/$/, '');
 
 export type R2UploadRequest = {
@@ -184,7 +184,7 @@ export async function uploadToR2(request: R2UploadRequest): Promise<UploadResult
     request.file.size > 0 &&
     request.file.size <= SERVER_UPLOAD_MAX_BYTES;
 
-  // Prefer same-origin upload while R2 CORS is unset / flaky (admin.wya254.com PUT → 403).
+  // Prefer same-origin upload while R2 CORS is unset / flaky (admin.wya254.org PUT → 403).
   if (canServerUpload && session?.access_token) {
     try {
       return await uploadViaServerProxy(

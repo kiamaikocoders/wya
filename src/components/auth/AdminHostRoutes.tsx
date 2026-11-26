@@ -22,7 +22,7 @@ const AdminAudit = lazy(() => import('@/pages/AdminAudit'));
 const AdminNotifications = lazy(() => import('@/pages/AdminNotifications'));
 
 /**
- * Routes for admin.wya254.com — admin console only.
+ * Routes for admin.wya254.org — admin console only.
  * Any non-admin path is forced to `/admin` (no consumer landing).
  */
 export function AdminHostRoutes() {

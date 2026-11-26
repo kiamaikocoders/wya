@@ -25,7 +25,7 @@ export type StorageObjectRef = {
   key: string;
 };
 
-const DEFAULT_CDN = "https://cdn.wya254.com";
+const DEFAULT_CDN = "https://cdn.wya254.org";
 
 /**
  * Parse a public media URL into a storage reference (R2 CDN or Supabase Storage).
@@ -55,7 +55,7 @@ export function parseStoragePublicUrl(
 
     const cdnBase = (publicBaseUrl?.trim() || DEFAULT_CDN).replace(/\/$/, "");
     const cdnHost = new URL(cdnBase).host;
-    if (parsed.host === cdnHost || parsed.host === "cdn.wya254.com") {
+    if (parsed.host === cdnHost || parsed.host === "cdn.wya254.org") {
       const key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
       const slashIndex = key.indexOf("/");
       if (slashIndex <= 0) return null;

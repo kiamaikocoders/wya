@@ -62,7 +62,7 @@ export async function loadEmailSettings(admin: ServiceClient): Promise<EmailSett
   return {
     notificationsEnabled: map["email.notifications_enabled"] !== false,
     fromEmail: String(
-      Deno.env.get("EMAIL_FROM")?.trim() || map["email.from_email"] || "team@wya254.com"
+      Deno.env.get("EMAIL_FROM")?.trim() || map["email.from_email"] || "team@wya254.org"
     ),
     fromName: String(
       Deno.env.get("EMAIL_FROM_NAME")?.trim() ||
@@ -70,7 +70,7 @@ export async function loadEmailSettings(admin: ServiceClient): Promise<EmailSett
         map["platform.site_name"] ||
         "WYA"
     ),
-    siteUrl: String(map["platform.site_url"] || "https://www.wya254.com"),
+    siteUrl: String(map["platform.site_url"] || "https://www.wya254.org"),
     siteName: String(map["platform.site_name"] || "WYA"),
   };
 }

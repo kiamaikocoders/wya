@@ -16,7 +16,7 @@
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "admin.wya254.com" }],
+      "has": [{ "type": "host", "value": "admin.wya254.org" }],
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -80,50 +80,50 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "admin.wya254.com" }],
+      "has": [{ "type": "host", "value": "admin.wya254.org" }],
       "destination": "/admin",
       "permanent": false
     },
     {
       "source": "/((?!admin(?:/|$)|api/|assets/).*)",
-      "has": [{ "type": "host", "value": "admin.wya254.com" }],
+      "has": [{ "type": "host", "value": "admin.wya254.org" }],
       "destination": "/admin",
       "permanent": false
     },
     {
       "source": "/admin",
-      "has": [{ "type": "host", "value": "www.wya254.com" }],
-      "destination": "https://admin.wya254.com/admin",
+      "has": [{ "type": "host", "value": "www.wya254.org" }],
+      "destination": "https://admin.wya254.org/admin",
       "permanent": false
     },
     {
       "source": "/admin/:path*",
-      "has": [{ "type": "host", "value": "www.wya254.com" }],
-      "destination": "https://admin.wya254.com/admin/:path*",
+      "has": [{ "type": "host", "value": "www.wya254.org" }],
+      "destination": "https://admin.wya254.org/admin/:path*",
       "permanent": false
     },
     {
       "source": "/admin-login",
-      "has": [{ "type": "host", "value": "www.wya254.com" }],
-      "destination": "https://admin.wya254.com/admin",
+      "has": [{ "type": "host", "value": "www.wya254.org" }],
+      "destination": "https://admin.wya254.org/admin",
       "permanent": false
     },
     {
       "source": "/admin",
-      "has": [{ "type": "host", "value": "wya254.com" }],
-      "destination": "https://admin.wya254.com/admin",
+      "has": [{ "type": "host", "value": "wya254.org" }],
+      "destination": "https://admin.wya254.org/admin",
       "permanent": false
     },
     {
       "source": "/admin/:path*",
-      "has": [{ "type": "host", "value": "wya254.com" }],
-      "destination": "https://admin.wya254.com/admin/:path*",
+      "has": [{ "type": "host", "value": "wya254.org" }],
+      "destination": "https://admin.wya254.org/admin/:path*",
       "permanent": false
     },
     {
       "source": "/admin-login",
-      "has": [{ "type": "host", "value": "wya254.com" }],
-      "destination": "https://admin.wya254.com/admin",
+      "has": [{ "type": "host", "value": "wya254.org" }],
+      "destination": "https://admin.wya254.org/admin",
       "permanent": false
     }
   ],

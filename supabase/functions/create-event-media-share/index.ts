@@ -250,7 +250,7 @@ serve(async (req) => {
 
     const settings = await loadEmailSettings(supabaseAdmin);
     // Prefer configured public site URL so email CTAs work even when admin runs on localhost.
-    const siteBase = String(settings.siteUrl || Deno.env.get("PUBLIC_SITE_URL") || "https://www.wya254.com")
+    const siteBase = String(settings.siteUrl || Deno.env.get("PUBLIC_SITE_URL") || "https://www.wya254.org")
       .replace(/\/$/, "");
     const galleryUrl = `${siteBase}/share/event-media/${encodeURIComponent(token)}`;
     const expiresLabel = expiresAt.toISOString().slice(0, 10);

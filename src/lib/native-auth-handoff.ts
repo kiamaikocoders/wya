@@ -1,7 +1,7 @@
 export const ANDROID_PACKAGE = 'com.wya254.app';
 export const NATIVE_AUTH_SCHEME = 'wya';
 
-const BROWSER_FALLBACK_URL = 'https://www.wya254.com/login';
+const BROWSER_FALLBACK_URL = 'https://www.wya254.org/login';
 
 export function isMobileAuthUserAgent(): boolean {
   if (typeof navigator === 'undefined') return false;

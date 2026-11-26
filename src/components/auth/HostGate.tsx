@@ -9,8 +9,8 @@ import {
 
 /**
  * Enforces domain split in production:
- * - www / apex → admin.wya254.com for `/admin*`
- * - admin.wya254.com is handled by AdminHostRoutes (admin only)
+ * - www / apex → admin.wya254.org for `/admin*`
+ * - admin.wya254.org is handled by AdminHostRoutes (admin only)
  * Localhost is unchanged (admin still at `/admin`).
  */
 export function HostGate({ children }: { children: ReactNode }) {

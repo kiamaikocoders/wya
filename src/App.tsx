@@ -159,7 +159,7 @@ const App = () => {
                     <Route path="/" element={<Landing />} />
                     <Route path="/download" element={<DownloadApp />} />
                   </Route>
-                  {/* Local / legacy: admin still at /admin; production www redirects to admin.wya254.com */}
+                  {/* Local / legacy: admin still at /admin; production www redirects to admin.wya254.org */}
                   <Route
                     path="/admin"
                     element={

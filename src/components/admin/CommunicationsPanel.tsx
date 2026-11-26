@@ -340,8 +340,8 @@ const CommunicationsPanel: React.FC = () => {
     // logo + hero images load from the public site during admin preview.
     let out = html
       .replace(/https?:\/\/(?:www\.)?whereyouat\.ke/gi, site)
-      .replace(/https?:\/\/admin\.wya254\.com/gi, site)
-      .replace(/https?:\/\/(?:www\.)?wya254\.com/gi, site);
+      .replace(/https?:\/\/admin\.wya254\.(?:com|org)/gi, site)
+      .replace(/https?:\/\/(?:www\.)?wya254\.(?:com|org)/gi, site);
     const pairs: Array<[RegExp, string]> = [
       [/\{\{\s*\.ConfirmationURL\s*\}\}/g, `${site}/auth/confirm?token=preview`],
       [/\{\{\s*\.SiteURL\s*\}\}/g, site],
@@ -525,7 +525,7 @@ const CommunicationsPanel: React.FC = () => {
                 <AdminTextInput
                   value={link}
                   onChange={setLink}
-                  placeholder="https://www.wya254.com/events/…"
+                  placeholder="https://www.wya254.org/events/…"
                 />
               </AdminField>
               {editingId ? (

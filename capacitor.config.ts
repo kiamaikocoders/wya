@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
   //   appId: 'com.wya254.app',
   //   channel: 'production',
   //   // Using your stable custom domain - this URL doesn't change with deployments
-  //   updateUrl: process.env.VITE_APP_URL || 'https://www.wya254.com',
+  //   updateUrl: process.env.VITE_APP_URL || 'https://www.wya254.org',
   //   updateMethod: 'background',
   //   maxVersions: 2,
   // },

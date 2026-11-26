@@ -143,7 +143,7 @@ function figma(
     bodyIsHtml?: boolean;
   }
 ): string {
-  const siteUrl = v(vars, "siteUrl", "https://www.wya254.com");
+  const siteUrl = v(vars, "siteUrl", "https://www.wya254.org");
   const userName = v(vars, "userName", "there");
   const greeting =
     opts.greeting ??
@@ -171,7 +171,7 @@ export function renderTransactionalTemplate(
   id: EmailTemplateId,
   vars: TemplateVars
 ): { subject: string; html: string } {
-  const siteUrl = v(vars, "siteUrl", "https://www.wya254.com");
+  const siteUrl = v(vars, "siteUrl", "https://www.wya254.org");
   const link = v(vars, "link", siteUrl);
   const title = v(vars, "title", "WYA");
   const message = v(vars, "message", "");
@@ -599,7 +599,7 @@ export function renderTransactionalTemplate(
           body:
             message ||
             "This is a test email from WYA Admin System. If you received it, email delivery is working.",
-          ctaUrl: link || `https://admin.wya254.com/admin/communications`,
+          ctaUrl: link || `https://admin.wya254.org/admin/communications`,
           ctaLabel: "Open Admin",
           noticeTitle: "NO ACTION NEEDED",
           noticeBody:

@@ -21,7 +21,7 @@ const CARD_SOFT = "#eff2f5";
 export type DetailRow = { label: string; value: string };
 
 export type FigmaEmailOpts = {
-  /** Absolute site origin, e.g. https://www.wya254.com */
+  /** Absolute site origin, e.g. https://www.wya254.org */
   siteUrl: string;
   badge: string;
   headlineLine1: string;
@@ -45,7 +45,7 @@ export type FigmaEmailOpts = {
 
 /** Join site origin + path into an absolute asset URL. */
 function asset(siteUrl: string, path: string): string {
-  const base = (siteUrl || "https://www.wya254.com").replace(/\/$/, "");
+  const base = (siteUrl || "https://www.wya254.org").replace(/\/$/, "");
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${base}${normalized}`;
 }
@@ -79,7 +79,7 @@ function detailsBlock(rows: DetailRow[]): string {
 }
 
 export function renderFigmaEmail(opts: FigmaEmailOpts): string {
-  const site = opts.siteUrl.replace(/\/$/, "") || "https://www.wya254.com";
+  const site = opts.siteUrl.replace(/\/$/, "") || "https://www.wya254.org";
   const logo = asset(site, "/emails/wya-logo.png");
   const hero =
     opts.heroImageUrl ||
@@ -212,7 +212,7 @@ export function wrapEmail(opts: {
   const line1 = opts.headlineLine1 ?? titleParts.slice(0, mid).join(" ");
   const line2 = opts.headlineLine2 ?? (titleParts.slice(mid).join(" ") || ".");
   return renderFigmaEmail({
-    siteUrl: opts.siteUrl || "https://www.wya254.com",
+    siteUrl: opts.siteUrl || "https://www.wya254.org",
     badge: opts.badge ?? "WYA",
     headlineLine1: line1,
     headlineLine2: line2,

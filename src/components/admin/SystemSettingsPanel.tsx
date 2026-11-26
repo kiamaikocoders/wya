@@ -83,7 +83,7 @@ const SystemSettingsPanel: React.FC = () => {
     unwrapJsonValue(settings['platform.site_name']?.value) ?? 'WYA'
   ).replace(/^"|"$/g, '');
   const siteUrl = String(
-    unwrapJsonValue(settings['platform.site_url']?.value) ?? 'https://www.wya254.com'
+    unwrapJsonValue(settings['platform.site_url']?.value) ?? 'https://www.wya254.org'
   ).replace(/^"|"$/g, '');
 
   const [emailDraft, setEmailDraft] = useState('');

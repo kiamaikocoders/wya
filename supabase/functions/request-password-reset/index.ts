@@ -14,7 +14,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const maxAttemptsPerHour = 3;
-const DEFAULT_REDIRECT = "https://www.wya254.com/reset-password";
+const DEFAULT_REDIRECT = "https://www.wya254.org/reset-password";
 
 const getAllowedOrigin = (requestOrigin: string | null): string | null => {
   const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
@@ -40,8 +40,8 @@ function isAllowedResetRedirect(url: string): boolean {
     const host = parsed.hostname;
     const path = parsed.pathname;
     const okHost =
-      host === "www.wya254.com" ||
-      host === "wya254.com" ||
+      host === "www.wya254.org" ||
+      host === "wya254.org" ||
       host === "localhost" ||
       host === "127.0.0.1";
     const okPath = path === "/reset-password" || path === "/auth/confirm" || path === "/auth/callback";

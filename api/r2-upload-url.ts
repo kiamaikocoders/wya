@@ -64,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? `https://${accountId}.r2.cloudflarestorage.com`
         : "");
     const publicBase = (
-      process.env.R2_PUBLIC_BASE_URL?.trim() || "https://cdn.wya254.com"
+      process.env.R2_PUBLIC_BASE_URL?.trim() || "https://cdn.wya254.org"
     ).replace(/\/$/, "");
 
     if (!accessKeyId || !secretAccessKey || !endpoint) {

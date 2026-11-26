@@ -65,9 +65,13 @@ export function parseStoragePublicUrl(url: string): StorageObjectRef | null {
     try {
       cdnHost = new URL(R2_PUBLIC_BASE_URL).host;
     } catch {
-      cdnHost = 'cdn.wya254.com';
+      cdnHost = 'cdn.wya254.org';
     }
-    if (parsed.host === cdnHost || parsed.host === 'cdn.wya254.com') {
+    if (
+      parsed.host === cdnHost ||
+      parsed.host === 'cdn.wya254.org' ||
+      parsed.host === 'cdn.wya254.com'
+    ) {
       const key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
       const slashIndex = key.indexOf('/');
       if (slashIndex <= 0) return null;
