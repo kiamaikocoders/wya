@@ -1,18 +1,20 @@
 /**
  * Public media URL helpers (parity with wya-native).
  *
- * While the Cloudflare zone for wya254.org is Moved (registrar NS not on Cloudflare),
- * cdn.wya254.org NXDOMAINs. Rewrite reads through the managed r2.dev public URL.
+ * Objects are served from the R2 custom domain. Older rows may still point at
+ * cdn.wya254.com or the managed r2.dev hostname.
  */
 export const CDN_PUBLIC_BASE = (
   (import.meta.env.VITE_R2_PUBLIC_BASE_URL as string | undefined)?.trim() ||
   'https://cdn.wya254.org'
 ).replace(/\/$/, '');
 
-export const R2_DEV_PUBLIC_BASE =
-  'https://pub-877c858c39d64af79922f2d0de7096b3.r2.dev';
+const LEGACY_PUBLIC_BASES = [
+  'https://cdn.wya254.com',
+  'https://pub-877c858c39d64af79922f2d0de7096b3.r2.dev',
+];
 
-/** Resolved URL safe for <img>/<video> src (CDN → r2.dev while custom domain propagates). */
+/** Resolved URL safe for <img>/<video> src. */
 export function publicMediaSrc(
   url: string | null | undefined,
 ): string | undefined {
@@ -29,16 +31,12 @@ export function resolvePublicMediaUrl(
   const trimmed = url.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith(`${CDN_PUBLIC_BASE}/`)) {
-    return `${R2_DEV_PUBLIC_BASE}${trimmed.slice(CDN_PUBLIC_BASE.length)}`;
-  }
-  if (trimmed === CDN_PUBLIC_BASE) return R2_DEV_PUBLIC_BASE;
-
-  if (trimmed.startsWith('https://cdn.wya254.org/')) {
-    return `${R2_DEV_PUBLIC_BASE}${trimmed.slice('https://cdn.wya254.org'.length)}`;
-  }
-  if (trimmed.startsWith('https://cdn.wya254.com/')) {
-    return `${R2_DEV_PUBLIC_BASE}${trimmed.slice('https://cdn.wya254.com'.length)}`;
+  for (const legacy of LEGACY_PUBLIC_BASES) {
+    if (legacy === CDN_PUBLIC_BASE) continue;
+    if (trimmed.startsWith(`${legacy}/`)) {
+      return `${CDN_PUBLIC_BASE}${trimmed.slice(legacy.length)}`;
+    }
+    if (trimmed === legacy) return CDN_PUBLIC_BASE;
   }
 
   return trimmed;

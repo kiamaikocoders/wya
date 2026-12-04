@@ -70,7 +70,8 @@ export function parseStoragePublicUrl(url: string): StorageObjectRef | null {
     if (
       parsed.host === cdnHost ||
       parsed.host === 'cdn.wya254.org' ||
-      parsed.host === 'cdn.wya254.com'
+      parsed.host === 'cdn.wya254.com' ||
+      parsed.host === 'pub-877c858c39d64af79922f2d0de7096b3.r2.dev'
     ) {
       const key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
       const slashIndex = key.indexOf('/');

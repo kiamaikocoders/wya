@@ -11,6 +11,7 @@ import {
   AdminStatusPill,
 } from '@/components/admin/AdminPageShell';
 import { adminService } from '@/lib/admin-service';
+import { publicMediaSrc } from '@/lib/media-url';
 import { supabase } from '@/integrations/supabase/client';
 
 type ActivityRow = {
@@ -270,7 +271,7 @@ const DashboardHome: React.FC = () => {
                     <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-[hsl(var(--admin-surface-2))] sm:h-14 sm:w-[88px]">
                       {row.imageUrl ? (
                         <img
-                          src={row.imageUrl}
+                          src={publicMediaSrc(row.imageUrl)}
                           alt=""
                           className="size-full object-cover"
                         />
