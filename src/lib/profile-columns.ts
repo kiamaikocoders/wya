@@ -6,7 +6,7 @@ import { supabase } from './supabase';
  * and `admin_profiles` RPCs.
  */
 export const PUBLIC_PROFILE_COLUMNS =
-  'id, username, full_name, avatar_url, bio, location, profile_visibility, favorite_categories, created_at, updated_at';
+  'id, username, full_name, avatar_url, bio, location, profile_visibility, favorite_categories, last_seen_at, created_at, updated_at';
 
 /** Full `profiles` rows for admins; chain `.select()` / filters like a table query. */
 export function adminProfiles(options?: { count?: 'exact' | 'planned' | 'estimated'; head?: boolean }) {

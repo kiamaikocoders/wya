@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { storyService } from '@/lib/story/story-service';
 import { useAuth } from '@/contexts/AuthContext';
+import { publicMediaSrc } from '@/lib/media-url';
 
 export type ProfilePostPreview = {
   id: string | number;
@@ -241,7 +242,7 @@ const PostPreviewModal: React.FC<PostPreviewModalProps> = ({
                 {isVideo ? (
                   <video
                     key={currentPost.id} // Force re-render on post change
-                    src={currentPost.media_url || undefined}
+                    src={publicMediaSrc(currentPost.media_url)}
                     className="w-full h-full object-contain"
                     controls
                     playsInline
@@ -250,7 +251,7 @@ const PostPreviewModal: React.FC<PostPreviewModalProps> = ({
                 ) : (
                   <img
                     key={currentPost.id} // Force re-render on post change
-                    src={currentPost.media_url || undefined}
+                    src={publicMediaSrc(currentPost.media_url)}
                     alt={currentPost.content || 'Post'}
                     className="w-full h-full object-contain"
                     loading="lazy"

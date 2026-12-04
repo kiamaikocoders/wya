@@ -11,22 +11,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendTransactionalToUser } from "../_shared/resend.ts";
-
-const getAllowedOrigin = (requestOrigin: string | null): string | null => {
-  const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-  if (requestOrigin && allowed.includes(requestOrigin)) return requestOrigin;
-  if (allowed.length === 0) return "*";
-  return allowed[0] ?? null;
-};
-
-const corsHeadersFor = (origin: string | null) => ({
-  ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-});
+import { corsHeadersFor, getAllowedOrigin } from "../_shared/cors.ts";
 
 function isAuthorized(req: Request): boolean {
   const auth = req.headers.get("Authorization") ?? "";

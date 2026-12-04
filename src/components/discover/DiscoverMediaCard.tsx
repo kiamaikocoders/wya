@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Heart, MessageCircle, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistance } from 'date-fns';
+import { publicMediaSrc } from '@/lib/media-url';
 
 export interface DiscoverMediaItem {
   id: string | number;
@@ -34,7 +35,7 @@ const DiscoverMediaCard: React.FC<{ item: DiscoverMediaItem; className?: string 
         <div className="relative h-48 w-full overflow-hidden">
           {item.media_url ? (
             <img
-              src={item.media_url}
+              src={publicMediaSrc(item.media_url)}
               alt={item.title || item.content}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
@@ -57,7 +58,7 @@ const DiscoverMediaCard: React.FC<{ item: DiscoverMediaItem; className?: string 
         <div className="space-y-4 p-4">
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 bg-gradient-to-br from-gradient-purple-medium/50 to-gradient-purple-bright/30/60">
-              <AvatarImage src={item.user_image || undefined} alt={item.user_name} />
+              <AvatarImage src={publicMediaSrc(item.user_image)} alt={item.user_name} />
               <AvatarFallback className="bg-gradient-to-br from-gradient-purple-medium/50 to-gradient-purple-bright/30 text-white">
                 {item.user_name?.slice(0, 1) || 'U'}
               </AvatarFallback>

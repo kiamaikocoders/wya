@@ -4,6 +4,7 @@ import { formatDistance } from 'date-fns';
 import { User, Heart, MessageSquare, Share, Play, Pause, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { publicMediaSrc } from '@/lib/media-url';
 
 interface StoryReelsProps {
   stories: any[];
@@ -95,7 +96,7 @@ const StoryReels: React.FC<StoryReelsProps> = ({ stories, initialIndex = 0, onCl
                 isVideoFile(currentStory.media_url) ? (
                   <video
                     ref={(el) => (videoRefs.current[currentIndex] = el)}
-                    src={currentStory.media_url}
+                    src={publicMediaSrc(currentStory.media_url)}
                     className="w-full h-full object-cover"
                     muted={isMuted}
                     loop={false}
@@ -106,7 +107,7 @@ const StoryReels: React.FC<StoryReelsProps> = ({ stories, initialIndex = 0, onCl
                   />
                 ) : (
                   <img
-                    src={currentStory.media_url}
+                    src={publicMediaSrc(currentStory.media_url)}
                     alt="Story"
                     className="w-full h-full object-cover"
                   />

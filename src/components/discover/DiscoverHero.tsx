@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { formatDistance } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { publicMediaSrc } from '@/lib/media-url';
 
 export interface DiscoverHeroItem {
   id: string | number;
@@ -44,7 +45,7 @@ const DiscoverHero: React.FC<DiscoverHeroProps> = ({ items, onSelect, className 
       >
         {item.media_url ? (
           <img
-            src={item.media_url}
+            src={publicMediaSrc(item.media_url)}
             alt={item.title}
             className={cn(
               'absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',

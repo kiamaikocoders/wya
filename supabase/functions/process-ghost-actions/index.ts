@@ -4,6 +4,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { listAllowedOrigins } from "../_shared/cors.ts";
 
 // CORS: ALLOWED_ORIGINS (comma-separated) for production/staging web origins.
 // Local dev: http://localhost:* and http://127.0.0.1:* are allowed when ALLOW_LOCALHOST_CORS is not "false".
@@ -22,10 +23,7 @@ const isLocalHttpOrigin = (origin: string | null): boolean => {
 };
 
 const getAllowedOrigin = (requestOrigin: string | null): string | null => {
-  const fromEnv = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const fromEnv = listAllowedOrigins();
   const allowLocal =
     (Deno.env.get("ALLOW_LOCALHOST_CORS") ?? "true").toLowerCase() !== "false";
 

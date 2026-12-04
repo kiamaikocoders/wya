@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Heart, Share2, MapPin, Calendar } from 'lucide-react';
 import { formatDistance } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { publicMediaSrc } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 
 interface ReelItemProps {
@@ -33,7 +34,7 @@ const ReelItem: React.FC<ReelItemProps> = ({
   type,
   title,
   content,
-  media_url,
+  media_url: rawMediaUrl,
   media_type,
   user_name,
   user_image,
@@ -47,6 +48,8 @@ const ReelItem: React.FC<ReelItemProps> = ({
   onShare,
   className,
 }) => {
+  const media_url = publicMediaSrc(rawMediaUrl);
+  const avatarSrc = publicMediaSrc(user_image);
   const navigate = useNavigate();
   const [isPlaying, setIsPlaying] = useState(false);
   const [liked, setLiked] = useState(isLiked);
@@ -152,7 +155,7 @@ const ReelItem: React.FC<ReelItemProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 border-2 border-white/20">
-              <AvatarImage src={user_image || undefined} />
+              <AvatarImage src={avatarSrc} />
               <AvatarFallback className="bg-gradient-accent/20 text-white">
                 {user_name.charAt(0).toUpperCase()}
               </AvatarFallback>

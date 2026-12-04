@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Story } from '@/lib/story/types';
+import { publicMediaSrc } from '@/lib/media-url';
 
 interface StoryCardProps {
   story: Story;
@@ -44,7 +45,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ story, onDelete, showActions = tr
       {story.media_url && (
         <div className="relative h-48 overflow-hidden">
           <img 
-            src={story.media_url} 
+            src={publicMediaSrc(story.media_url)} 
             alt={story.caption || 'Story media'} 
             className="w-full h-full object-cover"
           />

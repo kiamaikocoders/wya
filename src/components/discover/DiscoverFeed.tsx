@@ -66,47 +66,19 @@ function profileFromRow(row: DiscoverPostRow) {
 }
 
 async function fetchDiscoverPosts(): Promise<DiscoverContent[]> {
-  const [postsRes, discoveryRes] = await Promise.all([
-    supabase
-      .from('forum_posts')
-      .select(
-        `id, user_id, event_id, title, content, media_url, likes_count, comments_count, views_count, created_at,
-         profiles:user_id(username, avatar_url, full_name)`,
-      )
-      .not('media_url', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(300),
-    supabase
-      .from('discovery_posts' as any)
-      .select(
-        `id, user_id, event_id, title, media_url, created_at,
-         profiles:user_id(username, avatar_url, full_name)`,
-      )
-      .order('created_at', { ascending: false })
-      .limit(300),
-  ]);
+  // Discover = forum_posts with media only. Stories stay on Home.
+  const postsRes = await supabase
+    .from('forum_posts')
+    .select(
+      `id, user_id, event_id, title, content, media_url, likes_count, comments_count, views_count, created_at,
+       profiles:user_id(username, avatar_url, full_name)`,
+    )
+    .not('media_url', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(300);
 
   if (postsRes.error) {
     console.error('[Discover] forum_posts query error:', postsRes.error);
-  }
-
-  let discoveryRows: DiscoverPostRow[] = (discoveryRes.data as DiscoverPostRow[]) || [];
-  if (discoveryRes.error) {
-    console.warn('[Discover] discovery_posts query error:', discoveryRes.error.message);
-    const retry = await supabase
-      .from('discovery_posts' as any)
-      .select(
-        `id, user_id, title, media_url, created_at,
-         profiles:user_id(username, avatar_url, full_name)`,
-      )
-      .order('created_at', { ascending: false })
-      .limit(300);
-    if (retry.error) {
-      console.warn('[Discover] discovery_posts retry failed:', retry.error.message);
-      discoveryRows = [];
-    } else {
-      discoveryRows = (retry.data as DiscoverPostRow[]) || [];
-    }
   }
 
   const posts: DiscoverContent[] = ((postsRes.data as DiscoverPostRow[]) || [])
@@ -137,37 +109,8 @@ async function fetchDiscoverPosts(): Promise<DiscoverContent[]> {
       };
     });
 
-  const discovery: DiscoverContent[] = discoveryRows
-    .filter((row) => hasMediaUrl(row.media_url))
-    .map((row) => {
-      const { user_name, user_image } = profileFromRow(row);
-      return {
-        id: `discovery-${row.id}`,
-        type: 'discovery' as const,
-        title: row.title || 'On WYA',
-        content: row.title || '',
-        media_url: row.media_url,
-        media_type: isVideoMedia(row.media_url) ? 'video' : 'image',
-        user_id: row.user_id,
-        user_name,
-        user_image,
-        created_at: row.created_at,
-        likes_count: 0,
-        comments_count: 0,
-        views_count: 0,
-        event_id: row.event_id ?? undefined,
-        engagementScore: getEngagementScore({
-          likes_count: 0,
-          comments_count: 0,
-          views_count: 0,
-          created_at: row.created_at,
-        }),
-      };
-    });
-
-  // Dedupe by media URL so the same asset isn't shown twice
   const seenMedia = new Set<string>();
-  return [...posts, ...discovery]
+  return posts
     .sort((a, b) => {
       if ((b.engagementScore || 0) !== (a.engagementScore || 0)) {
         return (b.engagementScore || 0) - (a.engagementScore || 0);

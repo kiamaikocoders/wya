@@ -9,25 +9,13 @@
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeadersFor, getAllowedOrigin } from "../_shared/cors.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const maxAttemptsPerHour = 3;
 const DEFAULT_REDIRECT = "https://www.wya254.org/reset-password";
-
-const getAllowedOrigin = (requestOrigin: string | null): string | null => {
-  const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
-  if (allowed.length === 0) return null;
-  if (requestOrigin && allowed.includes(requestOrigin)) return requestOrigin;
-  return allowed[0] ?? null;
-};
-
-const corsHeadersFor = (origin: string | null) => ({
-  ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
-  "Access-Control-Allow-Headers": "content-type, authorization, apikey",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-});
 
 function isValidEmail(email: unknown): email is string {
   return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -65,7 +53,9 @@ function pickRedirect(candidate: unknown): string {
 
 serve(async (req) => {
   const requestOrigin = req.headers.get("Origin");
-  const corsHeaders = corsHeadersFor(getAllowedOrigin(requestOrigin));
+  const corsHeaders = corsHeadersFor(getAllowedOrigin(requestOrigin), {
+    allowHeaders: "content-type, authorization, apikey",
+  });
 
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });

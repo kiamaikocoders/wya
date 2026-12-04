@@ -1,6 +1,7 @@
 import React from 'react';
 import { Grid, Video, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { publicMediaSrc } from '@/lib/media-url';
 import { Button } from '@/components/ui/button';
 
 interface Post {
@@ -88,7 +89,7 @@ const PostsGrid: React.FC<PostsGridProps> = ({
               <>
                 {post.media_type === 'video' ? (
                   <video
-                    src={post.media_url}
+                    src={publicMediaSrc(post.media_url)}
                     className="h-full w-full object-cover"
                     muted
                     playsInline
@@ -103,7 +104,7 @@ const PostsGrid: React.FC<PostsGridProps> = ({
                   />
                 ) : (
                   <img
-                    src={post.media_url}
+                    src={publicMediaSrc(post.media_url)}
                     alt={post.content || 'Post'}
                     className="h-full w-full object-cover transition-transform group-hover:scale-105"
                   />

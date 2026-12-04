@@ -21,6 +21,11 @@ supabase/.temp/
 .deploy_one_line.json
 mcp-deploy-process-ghost-actions.json
 .cursor_mcp_deploy_payload.txt
+.tmp-deploy-*.json
+.cursor-deploy-*.json
+.mcp-deploy-*.json
+.tmp-mcp-full-*.json
+.deploy-*.json
 dist-ssr
 *.local
 

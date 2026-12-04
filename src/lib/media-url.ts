@@ -12,6 +12,16 @@ export const CDN_PUBLIC_BASE = (
 export const R2_DEV_PUBLIC_BASE =
   'https://pub-877c858c39d64af79922f2d0de7096b3.r2.dev';
 
+/** Resolved URL safe for <img>/<video> src (CDN → r2.dev while custom domain propagates). */
+export function publicMediaSrc(
+  url: string | null | undefined,
+): string | undefined {
+  const resolved = resolvePublicMediaUrl(url);
+  if (resolved) return resolved;
+  const trimmed = typeof url === 'string' ? url.trim() : '';
+  return trimmed || undefined;
+}
+
 export function resolvePublicMediaUrl(
   url: string | null | undefined,
 ): string | null {
