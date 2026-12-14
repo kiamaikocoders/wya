@@ -1,5 +1,5 @@
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './CircularGallery.css';
 
 function debounce<T extends (...args: any[]) => any>(func: T, wait: number) {
@@ -672,6 +672,15 @@ export default function CircularGallery({
 }: CircularGalleryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<App | null>(null);
+  const [allowMotion, setAllowMotion] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setAllowMotion(!mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -682,8 +691,8 @@ export default function CircularGallery({
       textColor,
       borderRadius,
       font,
-      scrollSpeed,
-      scrollEase,
+      scrollSpeed: allowMotion ? scrollSpeed : 0,
+      scrollEase: allowMotion ? scrollEase : 1,
       onItemClick
     });
 
@@ -692,7 +701,7 @@ export default function CircularGallery({
         appRef.current.destroy();
       }
     };
-  }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
+  }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick, allowMotion]);
 
   return <div className="circular-gallery" ref={containerRef} />;
 }

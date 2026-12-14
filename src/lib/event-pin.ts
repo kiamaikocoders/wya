@@ -14,15 +14,15 @@ export function resolveEventPin(event: {
   latitude?: unknown;
   longitude?: unknown;
 }): { latitude: number; longitude: number; source: 'venue' | 'stored' } | null {
-  const venue = findKeVenueByLocation(event.location);
-  if (venue) {
-    return { latitude: venue.latitude, longitude: venue.longitude, source: 'venue' };
-  }
-
   const latitude = parseCoord(event.latitude);
   const longitude = parseCoord(event.longitude);
   if (latitude != null && longitude != null) {
     return { latitude, longitude, source: 'stored' };
+  }
+
+  const venue = findKeVenueByLocation(event.location);
+  if (venue) {
+    return { latitude: venue.latitude, longitude: venue.longitude, source: 'venue' };
   }
 
   return null;

@@ -583,8 +583,8 @@ const Home: React.FC = () => {
               textColor="#ffffff"
               borderRadius={0.05}
               font="bold 32px 'Be Vietnam Pro', sans-serif"
-              scrollSpeed={2}
-              scrollEase={0.05}
+              scrollSpeed={1}
+              scrollEase={0.08}
               onItemClick={(index, item) => {
                 const categoryName = item.text; // Now text is just the category name
                 // Navigate to events page filtered by category

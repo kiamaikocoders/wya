@@ -16,6 +16,8 @@ import { resolveEventPin } from '@/lib/event-pin';
 import { publicHostLabel } from '@/lib/display-name';
 import MapView from '@/components/ui/MapView';
 import { googleMapsDirectionsUrl, googleMapsSearchUrl } from '@/lib/location-service';
+import { fetchEventTicketTypes, type EventTicketTypeRow } from '@/lib/event-ticket-types';
+import { dedupeDescriptionParagraphs, eventExpectationLines } from '@/lib/what-to-expect';
 
 type EventDetailPopupProps = {
   eventId: number | null;
@@ -80,6 +82,13 @@ export function EventDetailPopup({ eventId, open, onClose }: EventDetailPopupPro
     retry: false,
   });
 
+  const ticketTypesQuery = useQuery({
+    queryKey: ['eventTicketTypes', eventId],
+    queryFn: () => fetchEventTicketTypes(Number(eventId)),
+    enabled: open && !!eventId && !!liveEvent,
+    retry: false,
+  });
+
   const view = useMemo(() => {
     if (liveEvent) {
       const place = liveEvent.location?.split(',')[0]?.trim() || liveEvent.location || 'Kenya';
@@ -99,6 +108,21 @@ export function EventDetailPopup({ eventId, open, onClose }: EventDetailPopupPro
         }))
         .slice(0, 3);
       const pin = resolveEventPin(liveEvent);
+      const ticketRows = (ticketTypesQuery.data ?? []) as EventTicketTypeRow[];
+      const ticketsSummary =
+        ticketRows.length > 0
+          ? ticketRows
+              .map((t) =>
+                t.price > 0
+                  ? `${t.name} · KES ${t.price.toLocaleString()}`
+                  : `${t.name} · Free`,
+              )
+              .join('\n')
+          : priceLabel === 'Free'
+            ? 'Free entry'
+            : `From ${priceLabel}`;
+      const organizerProfile = organizerQuery.data;
+      const hasOrganizer = Boolean(liveEvent.organizer_id && organizerProfile);
       return {
         title: liveEvent.title,
         subtitle: `${place} · ${liveEvent.category || 'Live event'} · Ages 18+`,
@@ -107,16 +131,21 @@ export function EventDetailPopup({ eventId, open, onClose }: EventDetailPopupPro
         cover: liveEvent.image_url || resolveCategoryImage(liveEvent.category),
         dateTime: formatEventDateTimeLabel(liveEvent.date, liveEvent.time, liveEvent.end_time),
         venue: liveEvent.location || 'Venue TBA',
-        tickets: priceLabel === 'Free' ? 'Free entry' : `From ${priceLabel}`,
+        tickets: ticketsSummary,
+        ticketTiers: ticketRows,
         attendance: liveEvent.capacity
           ? `Capacity ${liveEvent.capacity.toLocaleString()}`
           : 'Join the night',
-        about: liveEvent.description || '',
-        expect: (liveEvent.tags || []).slice(0, 4),
+        about: dedupeDescriptionParagraphs(liveEvent.description),
+        expect: eventExpectationLines(liveEvent),
         tags: liveEvent.tags || [],
-        organizerName: publicHostLabel(liveEvent.location, 'WYA'),
-        organizerMeta: 'Venue host',
-        organizerAvatar: organizerQuery.data?.avatar_url,
+        organizerName: hasOrganizer
+          ? organizerProfile?.full_name ||
+            organizerProfile?.username ||
+            publicHostLabel(liveEvent.location, 'WYA')
+          : publicHostLabel(liveEvent.location, 'WYA'),
+        organizerMeta: hasOrganizer ? 'Organizer' : 'Venue host',
+        organizerAvatar: organizerProfile?.avatar_url,
         sponsors: apiSponsors,
         priceLabel,
         ticketLink: (liveEvent as { ticket_link?: string }).ticket_link,
@@ -135,7 +164,7 @@ export function EventDetailPopup({ eventId, open, onClose }: EventDetailPopupPro
       };
     }
     return null;
-  }, [liveEvent, useSeeded, seeded, sponsorsQuery.data, organizerQuery.data]);
+  }, [liveEvent, useSeeded, seeded, sponsorsQuery.data, organizerQuery.data, ticketTypesQuery.data]);
 
   if (!open) return null;
 
@@ -311,14 +340,28 @@ export function EventDetailPopup({ eventId, open, onClose }: EventDetailPopupPro
                         Open venue link <ExternalLink className="size-3" />
                       </a>
                     )}
-                    <MetaRow
+                    <SheetMetaBlock
                       icon={<Ticket className="size-3.5 text-[#ff6b35]" />}
                       label="Tickets"
-                      value={view.tickets}
                       inset={inset}
                       heading={heading}
                       muted={muted}
-                    />
+                    >
+                      {view.ticketTiers && view.ticketTiers.length > 0 ? (
+                        <ul className={cn('space-y-1 text-sm font-medium', heading)}>
+                          {view.ticketTiers.map((tier) => (
+                            <li key={tier.id}>
+                              {tier.name}
+                              {tier.price > 0
+                                ? ` · KES ${tier.price.toLocaleString()}`
+                                : ' · Free'}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className={cn('text-sm font-medium', heading)}>{view.tickets}</span>
+                      )}
+                    </SheetMetaBlock>
                     <MetaRow
                       icon={<Users className="size-3.5 text-[#ff6b35]" />}
                       label="Attendance"
@@ -529,6 +572,34 @@ function MetaRow({
   );
 }
 
+function SheetMetaBlock({
+  icon,
+  label,
+  inset,
+  heading,
+  muted,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  inset: string;
+  heading: string;
+  muted: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', inset)}>
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={cn('text-[10px] font-semibold uppercase tracking-wider', muted)}>{label}</p>
+        <div className="mt-0.5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 function mapSeeded(seeded: SeededEvent) {
   return {
     title: seeded.title,
@@ -539,6 +610,7 @@ function mapSeeded(seeded: SeededEvent) {
     dateTime: formatEventDateTimeLabel(seeded.date, seeded.time),
     venue: seeded.location,
     tickets: seeded.ticketLabel,
+    ticketTiers: [] as EventTicketTypeRow[],
     attendance:
       seeded.going != null ? `${seeded.going.toLocaleString()} going` : 'Join the night',
     about: seeded.description || '',

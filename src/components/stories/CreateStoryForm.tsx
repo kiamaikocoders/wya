@@ -136,7 +136,12 @@ const CreateStoryForm: React.FC<CreateStoryFormProps> = ({ eventId, onSuccess })
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {eventId == null ? (
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-white/80" htmlFor="story-event-tag">
+              Tag event
+            </label>
           <select
+            id="story-event-tag"
             className="h-11 w-full rounded-md border border-white/20 bg-black/20 px-3 text-sm text-white"
             value={pickedEventId ?? ''}
             onChange={(e) => setPickedEventId(e.target.value ? Number(e.target.value) : undefined)}
@@ -149,6 +154,7 @@ const CreateStoryForm: React.FC<CreateStoryFormProps> = ({ eventId, onSuccess })
               </option>
             ))}
           </select>
+          </div>
         ) : null}
         <FormField
           control={form.control}

@@ -45,11 +45,11 @@ const MessageList = ({ messages }: MessageListProps) => {
                       px-4 py-2 rounded-2xl 
                       ${isCurrentUser 
                         ? 'bg-gradient-accent text-white rounded-tr-none' 
-                        : 'bg-muted rounded-tl-none'
+                        : 'bg-muted text-foreground rounded-tl-none'
                       }
                     `}
                   >
-                    <p>{message.content}</p>
+                    <p className={isCurrentUser ? 'text-white' : 'text-foreground'}>{message.content}</p>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 px-2">
                     {new Date(message.created_at).toLocaleTimeString([], { 

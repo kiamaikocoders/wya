@@ -721,7 +721,8 @@ const Settings: React.FC = () => {
             <CardHeader>
               <CardTitle className="text-red-400">Account deactivation</CardTitle>
               <CardDescription className="text-red-300">
-                Hide your profile and sign out. Your username stays reserved. Sign in again anytime to reactivate.
+                Hide your profile and sign out. Your username stays reserved — sign in again anytime to reactivate.
+                This is not the same as permanently deleting your account; contact support if you need full removal.
               </CardDescription>
             </CardHeader>
             <CardContent>

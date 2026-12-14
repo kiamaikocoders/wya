@@ -6,6 +6,8 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { resolvePublicMediaUrl } from '@/lib/media-url';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import HeartAnimation from './HeartAnimation';
 import { useDiscoverUI } from '@/contexts/DiscoverUIContext';
 
@@ -72,6 +74,17 @@ const ContentCard: React.FC<ContentCardProps> = ({
   const userImage = resolvePublicMediaUrl(content.user_image) || content.user_image || undefined;
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  const openAuthorProfile = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      toast.message('Sign in to view member profiles');
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
+    navigate(`/users/${content.user_id}`);
+  };
   const { toggleUI } = useDiscoverUI();
   const [isEventExpanded, setIsEventExpanded] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // TikTok-style: muted by default
@@ -433,9 +446,13 @@ const ContentCard: React.FC<ContentCardProps> = ({
                 eventMetadata && eventMetadata.id !== 0 ? 'mt-2' : ''
               )}>
                 {/* Caption moved closer to badge - grouped visually */}
-                <p className="text-sm text-white/90 drop-shadow-lg">
+                <button
+                  type="button"
+                  className="text-left text-sm text-white/90 drop-shadow-lg hover:text-white hover:underline"
+                  onClick={openAuthorProfile}
+                >
                   @{displayName}
-                </p>
+                </button>
                 {content.content && (
                   <p className="text-sm md:text-base text-white/90 line-clamp-2 drop-shadow-lg">
                     {content.content}
@@ -448,12 +465,14 @@ const ContentCard: React.FC<ContentCardProps> = ({
           {/* Right sidebar: Interactions (thumb zone) - Smaller, more vertical - Always visible */}
           <div className="flex flex-col items-center gap-2 shrink-0">
             {/* Profile picture - smaller */}
-            <Avatar className="h-10 w-10 border border-white/30 shadow-lg">
-              <AvatarImage src={userImage} />
-              <AvatarFallback className="bg-kenya-orange/20 text-white font-semibold text-xs">
-                {displayName.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <button type="button" onClick={openAuthorProfile} className="rounded-full">
+              <Avatar className="h-10 w-10 border border-white/30 shadow-lg">
+                <AvatarImage src={userImage} />
+                <AvatarFallback className="bg-kenya-orange/20 text-white font-semibold text-xs">
+                  {displayName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </button>
 
             {/* Mute/Unmute button (only for videos) - smaller; touch handlers prevent scroll-to-next */}
             {isVideo && (

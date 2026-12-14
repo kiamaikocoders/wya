@@ -33,6 +33,7 @@ export interface Event {
   latitude?: number;
   longitude?: number;
   performing_artists?: string[]; // Array of performing artist names
+  what_to_expect?: string | null;
   ticket_link?: string | null; // External URL for ticket purchase (admin create event)
   series_id?: string | null;
 }
@@ -49,6 +50,7 @@ export interface CreateEventPayload {
   price?: number;
   category?: string;
   performing_artists?: string[]; // Array of performing artist names
+  what_to_expect?: string | null;
 }
 
 export interface UpdateEventPayload {
@@ -64,6 +66,7 @@ export interface UpdateEventPayload {
   price?: number;
   category?: string;
   performing_artists?: string[]; // Array of performing artist names
+  what_to_expect?: string | null;
 }
 
 // Event service
@@ -120,7 +123,7 @@ export const eventService = {
     const { data, error } = await supabase
       .from('events')
       .select(
-        'id,title,description,date,end_date,time,end_time,location,location_url,image_url,price,category,featured,tags,latitude,longitude,performing_artists,series_id'
+        'id,title,description,date,end_date,time,end_time,location,location_url,image_url,price,category,featured,tags,latitude,longitude,performing_artists,what_to_expect,series_id'
       )
       .eq('status', 'approved')
       .is('cancelled_at', null)
@@ -183,7 +186,7 @@ export const eventService = {
       let query = supabase
         .from('events')
         .select(
-          'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists,series_id',
+          'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists,what_to_expect,series_id',
           { count: 'exact' }
         )
         .eq('status', 'approved')
@@ -478,7 +481,7 @@ export const eventService = {
       const { data, error } = await supabase
         .from('events')
 .select(
-        'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists,ticket_link'
+        'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists,what_to_expect,ticket_link'
         )
         .eq('id', id)
         .single();
@@ -499,7 +502,7 @@ export const eventService = {
       const { data, error } = await supabase
         .from('events')
         .select(
-          'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists'
+          'id,title,description,date,end_date,time,end_time,location,location_url,image_url,capacity,price,category,organizer_id,featured,created_at,updated_at,tags,latitude,longitude,performing_artists,what_to_expect'
         )
         .in('id', ids);
 

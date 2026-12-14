@@ -22,6 +22,8 @@ type Limits = {
   maxVideoSeconds: number;
   imageMaxEdge: number;
   imageQuality: number;
+  /** Center-crop to this width/height ratio before resize (feeds / stories). */
+  coverAspect?: number;
 };
 
 const LIMITS: Record<Exclude<MediaUploadContext, 'generic'>, Limits> = {
@@ -31,6 +33,7 @@ const LIMITS: Record<Exclude<MediaUploadContext, 'generic'>, Limits> = {
     maxVideoSeconds: 180,
     imageMaxEdge: 1920,
     imageQuality: 0.82,
+    coverAspect: 4 / 5,
   },
   avatar: {
     maxImageBytesBefore: 8 * 1024 * 1024,
@@ -98,7 +101,8 @@ function canvasToBlob(
 async function optimizeRasterImage(
   file: File,
   maxEdge: number,
-  quality: number
+  quality: number,
+  coverAspect?: number,
 ): Promise<File> {
   let bitmap: ImageBitmap;
   try {
@@ -111,10 +115,28 @@ async function optimizeRasterImage(
 
   try {
     let { width, height } = bitmap;
-    const maxDim = Math.max(width, height);
+  let srcX = 0;
+  let srcY = 0;
+  let srcW = width;
+  let srcH = height;
+
+  if (coverAspect && coverAspect > 0) {
+    const srcAspect = width / height;
+    if (srcAspect > coverAspect) {
+      srcH = height;
+      srcW = height * coverAspect;
+      srcX = (width - srcW) / 2;
+    } else {
+      srcW = width;
+      srcH = width / coverAspect;
+      srcY = (height - srcH) / 2;
+    }
+  }
+
+    const maxDim = Math.max(srcW, srcH);
     const scale = maxDim > maxEdge ? maxEdge / maxDim : 1;
-    const w = Math.round(width * scale);
-    const h = Math.round(height * scale);
+    const w = Math.round(srcW * scale);
+    const h = Math.round(srcH * scale);
 
     const canvas = document.createElement('canvas');
     canvas.width = w;
@@ -123,7 +145,7 @@ async function optimizeRasterImage(
     if (!ctx) {
       return file;
     }
-    ctx.drawImage(bitmap, 0, 0, w, h);
+    ctx.drawImage(bitmap, srcX, srcY, srcW, srcH, 0, 0, w, h);
 
     const webp = await canvasToBlob(canvas, 'image/webp', quality);
     const jpeg = await canvasToBlob(canvas, 'image/jpeg', quality);
@@ -220,7 +242,12 @@ async function prepareImage(file: File, limits: Limits): Promise<File> {
     );
   }
 
-  return optimizeRasterImage(file, limits.imageMaxEdge, limits.imageQuality);
+  return optimizeRasterImage(
+    file,
+    limits.imageMaxEdge,
+    limits.imageQuality,
+    limits.coverAspect,
+  );
 }
 
 async function prepareVideo(file: File, limits: Limits): Promise<File> {

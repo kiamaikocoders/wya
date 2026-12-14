@@ -1,0 +1,15 @@
+Row 1 (H1 header): QA / Dev — Dec 2025
+Row 3: Fixed 2025-12-14 — sponsor logos on admin + event detail
+Row 4: Partial — Ibiza backfill + pin logic; QA venue list §4
+Row 6: Fixed 2025-12-14 — organizer in admin create event
+Row 8: Partial — /sponsors when signed in; QA §8
+Row 10: Partial — /request-event; QA §10
+Row 11: Fixed 2025-12-14 — Discover → profile
+Row 12: Fixed 2025-12-14 — 4:5 crop post/story
+Row 14: Partial — carousel + reduced motion; QA §14
+Row 16: Fixed 2025-12-14 — event tag create story
+Row 18: Partial — deactivate vs delete; QA §18
+Row 20: Fixed 2025-12-14 — what_to_expect + backfill
+Row 21: Fixed 2025-12-14 — ticket tiers on event UI
+Row 22: Partial — description dedupe; QA §22
+Row 23: Fixed 2025-12-14 — chat light contrast

@@ -42,6 +42,8 @@ import MapView from '@/components/ui/MapView';
 import { Capacitor } from '@capacitor/core';
 import { formatEventDateLabel, formatEventTimeRange } from '@/lib/event-datetime';
 import { resolveEventPin } from '@/lib/event-pin';
+import { fetchEventTicketTypes } from '@/lib/event-ticket-types';
+import { dedupeDescriptionParagraphs, eventExpectationLines } from '@/lib/what-to-expect';
 
 const EventDetails: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -70,6 +72,14 @@ const EventDetails: React.FC = () => {
     queryFn: () => ticketService.getEventTickets(Number(eventId)),
     enabled: !!eventId,
   });
+
+  const { data: ticketTypes = [] } = useQuery({
+    queryKey: ['eventTicketTypes', eventId],
+    queryFn: () => fetchEventTicketTypes(Number(eventId)),
+    enabled: !!eventId,
+  });
+
+  const expectationLines = event ? eventExpectationLines(event) : [];
   
   useEffect(() => {
     if (event) {
@@ -269,6 +279,21 @@ const EventDetails: React.FC = () => {
               </CardContent>
             </Card>
             
+            {expectationLines.length > 0 && (
+              <Card className="bg-gradient-promo border-white/20">
+                <CardHeader>
+                  <CardTitle>What to expect</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-text-white/80 text-sm">
+                    {expectationLines.map((line) => (
+                      <li key={line}>• {line}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
+
             {/* About Event */}
             <Card className="bg-gradient-promo border-white/20">
               <CardHeader>
@@ -276,7 +301,7 @@ const EventDetails: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <ParagraphizedDescription
-                  text={event.description}
+                  text={dedupeDescriptionParagraphs(event.description)}
                   paragraphClassName="text-text-white/70 leading-relaxed"
                 />
               </CardContent>
@@ -298,6 +323,18 @@ const EventDetails: React.FC = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {ticketTypes.length > 0 && (
+                  <ul className="space-y-2 text-sm border border-white/10 rounded-lg p-3">
+                    {ticketTypes.map((tier) => (
+                      <li key={tier.id} className="flex justify-between gap-2">
+                        <span className="text-text-white/90 font-medium">{tier.name}</span>
+                        <span className="text-text-white/70 shrink-0">
+                          {tier.price > 0 ? `${tier.price.toLocaleString()} KES` : 'Free'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-text-white/70">Date</span>

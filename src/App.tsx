@@ -293,21 +293,20 @@ const App = () => {
                       }
                     />
 
-                    {/* Sponsors — app-only per streamlined web proposal */}
                     <Route
                       path="/sponsors"
                       element={
-                        <AppOnlyRoute featureLabel="Sponsors">
+                        <ProtectedRoute>
                           <SponsorsPage />
-                        </AppOnlyRoute>
+                        </ProtectedRoute>
                       }
                     />
                     <Route
                       path="/sponsors/:sponsorId"
                       element={
-                        <AppOnlyRoute featureLabel="Sponsor zones">
+                        <ProtectedRoute>
                           <SponsorZone />
-                        </AppOnlyRoute>
+                        </ProtectedRoute>
                       }
                     />
 
@@ -331,9 +330,9 @@ const App = () => {
                     <Route
                       path="/users/:userId"
                       element={
-                        <AppOnlyRoute featureLabel="Member profiles">
+                        <ProtectedRoute>
                           <UserProfile />
-                        </AppOnlyRoute>
+                        </ProtectedRoute>
                       }
                     />
 
